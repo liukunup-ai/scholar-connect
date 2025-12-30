@@ -420,8 +420,631 @@ export const ApplicationsPublicSchema = {
     title: 'ApplicationsPublic'
 } as const;
 
+export const AuthorCreateSchema = {
+    properties: {
+        organization: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Organization'
+        },
+        company: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Company'
+        },
+        department: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Department'
+        },
+        school: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'School'
+        },
+        phone: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Phone'
+        },
+        email: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Email'
+        },
+        homepage: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Homepage'
+        },
+        facebook: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Facebook'
+        },
+        instagram: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Instagram'
+        },
+        youtube: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Youtube'
+        },
+        whatsapp: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Whatsapp'
+        },
+        tiktok: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Tiktok'
+        },
+        twitter: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Twitter'
+        },
+        linkedin: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Linkedin'
+        },
+        telegram: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Telegram'
+        },
+        snapchat: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Snapchat'
+        },
+        reddit: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reddit'
+        },
+        wechat: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Wechat'
+        },
+        qq: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Qq'
+        },
+        weibo: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Weibo'
+        },
+        xiaohongshu: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Xiaohongshu'
+        },
+        zhihu: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Zhihu'
+        },
+        bilibili: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bilibili'
+        },
+        github: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Github'
+        },
+        gitlab: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Gitlab'
+        },
+        gitee: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Gitee'
+        },
+        csdn: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Csdn'
+        },
+        name: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Name'
+        },
+        affiliation: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Affiliation'
+        }
+    },
+    type: 'object',
+    required: ['name'],
+    title: 'AuthorCreate'
+} as const;
+
 export const AuthorPublicSchema = {
     properties: {
+        organization: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Organization'
+        },
+        company: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Company'
+        },
+        department: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Department'
+        },
+        school: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'School'
+        },
+        phone: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Phone'
+        },
+        email: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Email'
+        },
+        homepage: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Homepage'
+        },
+        facebook: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Facebook'
+        },
+        instagram: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Instagram'
+        },
+        youtube: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Youtube'
+        },
+        whatsapp: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Whatsapp'
+        },
+        tiktok: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Tiktok'
+        },
+        twitter: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Twitter'
+        },
+        linkedin: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Linkedin'
+        },
+        telegram: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Telegram'
+        },
+        snapchat: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Snapchat'
+        },
+        reddit: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reddit'
+        },
+        wechat: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Wechat'
+        },
+        qq: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Qq'
+        },
+        weibo: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Weibo'
+        },
+        xiaohongshu: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Xiaohongshu'
+        },
+        zhihu: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Zhihu'
+        },
+        bilibili: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bilibili'
+        },
+        github: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Github'
+        },
+        gitlab: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Gitlab'
+        },
+        gitee: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Gitee'
+        },
+        csdn: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Csdn'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
         name: {
             type: 'string',
             title: 'Name'
@@ -437,25 +1060,377 @@ export const AuthorPublicSchema = {
             ],
             title: 'Affiliation'
         },
-        id: {
-            type: 'string',
-            format: 'uuid',
-            title: 'Id'
-        },
         created_at: {
-            type: 'string',
-            format: 'date-time',
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Created At'
         },
         updated_at: {
-            type: 'string',
-            format: 'date-time',
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Updated At'
         }
     },
     type: 'object',
-    required: ['name', 'id', 'created_at', 'updated_at'],
+    required: ['id', 'name'],
     title: 'AuthorPublic'
+} as const;
+
+export const AuthorUpdateSchema = {
+    properties: {
+        organization: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Organization'
+        },
+        company: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Company'
+        },
+        department: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Department'
+        },
+        school: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'School'
+        },
+        phone: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Phone'
+        },
+        email: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Email'
+        },
+        homepage: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Homepage'
+        },
+        facebook: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Facebook'
+        },
+        instagram: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Instagram'
+        },
+        youtube: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Youtube'
+        },
+        whatsapp: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Whatsapp'
+        },
+        tiktok: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Tiktok'
+        },
+        twitter: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Twitter'
+        },
+        linkedin: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Linkedin'
+        },
+        telegram: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Telegram'
+        },
+        snapchat: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Snapchat'
+        },
+        reddit: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reddit'
+        },
+        wechat: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Wechat'
+        },
+        qq: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Qq'
+        },
+        weibo: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Weibo'
+        },
+        xiaohongshu: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Xiaohongshu'
+        },
+        zhihu: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Zhihu'
+        },
+        bilibili: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Bilibili'
+        },
+        github: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Github'
+        },
+        gitlab: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Gitlab'
+        },
+        gitee: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Gitee'
+        },
+        csdn: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Csdn'
+        },
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        affiliation: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Affiliation'
+        }
+    },
+    type: 'object',
+    title: 'AuthorUpdate'
+} as const;
+
+export const AuthorsPublicSchema = {
+    properties: {
+        authors: {
+            items: {
+                '$ref': '#/components/schemas/AuthorPublic'
+            },
+            type: 'array',
+            title: 'Authors'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['authors', 'count'],
+    title: 'AuthorsPublic'
 } as const;
 
 export const Body_Login_login_access_tokenSchema = {
@@ -526,217 +1501,14 @@ export const Body_User_upload_avatarSchema = {
     title: 'Body_User-upload_avatar'
 } as const;
 
-export const CrawlTaskCreateSchema = {
+export const CategoriesPublicSchema = {
     properties: {
-        name: {
-            type: 'string',
-            maxLength: 255,
-            title: 'Name'
-        },
-        field: {
-            type: 'string',
-            maxLength: 100,
-            title: 'Field'
-        },
-        keywords: {
-            anyOf: [
-                {
-                    type: 'string',
-                    maxLength: 512
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Keywords'
-        },
-        time_range: {
-            type: 'string',
-            maxLength: 100,
-            title: 'Time Range'
-        },
-        cron_expression: {
-            type: 'string',
-            maxLength: 100,
-            title: 'Cron Expression'
-        },
-        status: {
-            '$ref': '#/components/schemas/CrawlTaskStatus',
-            default: 'pending'
-        },
-        is_enabled: {
-            type: 'boolean',
-            title: 'Is Enabled',
-            default: true
-        },
-        description: {
-            anyOf: [
-                {
-                    type: 'string',
-                    maxLength: 512
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Description'
-        }
-    },
-    type: 'object',
-    required: ['name', 'field', 'time_range', 'cron_expression'],
-    title: 'CrawlTaskCreate'
-} as const;
-
-export const CrawlTaskExecutionPublicSchema = {
-    properties: {
-        crawl_task_id: {
-            type: 'string',
-            format: 'uuid',
-            title: 'Crawl Task Id'
-        },
-        task_name: {
-            anyOf: [
-                {
-                    type: 'string',
-                    maxLength: 255
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Task Name'
-        },
-        celery_task_id: {
-            type: 'string',
-            maxLength: 255,
-            title: 'Celery Task Id'
-        },
-        celery_task_args: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Celery Task Args'
-        },
-        celery_task_kwargs: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Celery Task Kwargs'
-        },
-        status: {
-            type: 'string',
-            maxLength: 20,
-            title: 'Status',
-            default: 'pending'
-        },
-        started_at: {
-            anyOf: [
-                {
-                    type: 'string',
-                    format: 'date-time'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Started At'
-        },
-        completed_at: {
-            anyOf: [
-                {
-                    type: 'string',
-                    format: 'date-time'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Completed At'
-        },
-        result: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Result'
-        },
-        traceback: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Traceback'
-        },
-        worker: {
-            anyOf: [
-                {
-                    type: 'string',
-                    maxLength: 255
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Worker'
-        },
-        runtime: {
-            anyOf: [
-                {
-                    type: 'number'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Runtime'
-        },
-        id: {
-            type: 'string',
-            format: 'uuid',
-            title: 'Id'
-        },
-        created_at: {
-            type: 'string',
-            format: 'date-time',
-            title: 'Created At'
-        },
-        updated_at: {
-            type: 'string',
-            format: 'date-time',
-            title: 'Updated At'
-        }
-    },
-    type: 'object',
-    required: ['crawl_task_id', 'celery_task_id', 'id', 'created_at', 'updated_at'],
-    title: 'CrawlTaskExecutionPublic'
-} as const;
-
-export const CrawlTaskExecutionsPublicSchema = {
-    properties: {
-        data: {
+        categories: {
             items: {
-                '$ref': '#/components/schemas/CrawlTaskExecutionPublic'
+                '$ref': '#/components/schemas/CategoryPublic'
             },
             type: 'array',
-            title: 'Data'
+            title: 'Categories'
         },
         count: {
             type: 'integer',
@@ -744,53 +1516,17 @@ export const CrawlTaskExecutionsPublicSchema = {
         }
     },
     type: 'object',
-    required: ['data', 'count'],
-    title: 'CrawlTaskExecutionsPublic'
+    required: ['categories', 'count'],
+    title: 'CategoriesPublic'
 } as const;
 
-export const CrawlTaskPublicSchema = {
+export const CategoryCreateSchema = {
     properties: {
         name: {
             type: 'string',
             maxLength: 255,
             title: 'Name'
         },
-        field: {
-            type: 'string',
-            maxLength: 100,
-            title: 'Field'
-        },
-        keywords: {
-            anyOf: [
-                {
-                    type: 'string',
-                    maxLength: 512
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Keywords'
-        },
-        time_range: {
-            type: 'string',
-            maxLength: 100,
-            title: 'Time Range'
-        },
-        cron_expression: {
-            type: 'string',
-            maxLength: 100,
-            title: 'Cron Expression'
-        },
-        status: {
-            '$ref': '#/components/schemas/CrawlTaskStatus',
-            default: 'pending'
-        },
-        is_enabled: {
-            type: 'boolean',
-            title: 'Is Enabled',
-            default: true
-        },
         description: {
             anyOf: [
                 {
@@ -802,40 +1538,64 @@ export const CrawlTaskPublicSchema = {
                 }
             ],
             title: 'Description'
-        },
+        }
+    },
+    type: 'object',
+    required: ['name'],
+    title: 'CategoryCreate'
+} as const;
+
+export const CategoryPublicSchema = {
+    properties: {
         id: {
             type: 'string',
             format: 'uuid',
             title: 'Id'
         },
-        owner_id: {
+        name: {
             type: 'string',
-            format: 'uuid',
-            title: 'Owner Id'
+            title: 'Name'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
         },
         created_at: {
-            type: 'string',
-            format: 'date-time',
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Created At'
         },
         updated_at: {
-            type: 'string',
-            format: 'date-time',
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Updated At'
         }
     },
     type: 'object',
-    required: ['name', 'field', 'time_range', 'cron_expression', 'id', 'owner_id', 'created_at', 'updated_at'],
-    title: 'CrawlTaskPublic'
+    required: ['id', 'name'],
+    title: 'CategoryPublic'
 } as const;
 
-export const CrawlTaskStatusSchema = {
-    type: 'string',
-    enum: ['pending', 'running', 'success', 'failed', 'disabled'],
-    title: 'CrawlTaskStatus'
-} as const;
-
-export const CrawlTaskUpdateSchema = {
+export const CategoryUpdateSchema = {
     properties: {
         name: {
             anyOf: [
@@ -848,71 +1608,6 @@ export const CrawlTaskUpdateSchema = {
             ],
             title: 'Name'
         },
-        field: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Field'
-        },
-        keywords: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Keywords'
-        },
-        time_range: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Time Range'
-        },
-        cron_expression: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Cron Expression'
-        },
-        status: {
-            anyOf: [
-                {
-                    '$ref': '#/components/schemas/CrawlTaskStatus'
-                },
-                {
-                    type: 'null'
-                }
-            ]
-        },
-        is_enabled: {
-            anyOf: [
-                {
-                    type: 'boolean'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Is Enabled'
-        },
         description: {
             anyOf: [
                 {
@@ -926,26 +1621,7 @@ export const CrawlTaskUpdateSchema = {
         }
     },
     type: 'object',
-    title: 'CrawlTaskUpdate'
-} as const;
-
-export const CrawlTasksPublicSchema = {
-    properties: {
-        data: {
-            items: {
-                '$ref': '#/components/schemas/CrawlTaskPublic'
-            },
-            type: 'array',
-            title: 'Data'
-        },
-        count: {
-            type: 'integer',
-            title: 'Count'
-        }
-    },
-    type: 'object',
-    required: ['data', 'count'],
-    title: 'CrawlTasksPublic'
+    title: 'CategoryUpdate'
 } as const;
 
 export const GroupCreateSchema = {
@@ -1790,35 +2466,69 @@ export const NewPasswordSchema = {
 
 export const PaperPublicSchema = {
     properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
         arxiv_id: {
             type: 'string',
             title: 'Arxiv Id'
         },
         title: {
-            type: 'string',
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Title'
         },
+        title_zh_cn: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Title Zh Cn'
+        },
         summary: {
-            type: 'string',
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Summary'
         },
-        published: {
-            type: 'string',
-            format: 'date-time',
-            title: 'Published'
+        summary_zh_cn: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Summary Zh Cn'
         },
-        updated: {
-            type: 'string',
-            format: 'date-time',
-            title: 'Updated'
-        },
-        authors: {
-            items: {
-                type: 'object'
-            },
-            type: 'array',
-            title: 'Authors',
-            default: []
+        html_url: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Html Url'
         },
         pdf_url: {
             anyOf: [
@@ -1831,17 +2541,38 @@ export const PaperPublicSchema = {
             ],
             title: 'Pdf Url'
         },
-        html_url: {
-            type: 'string',
-            title: 'Html Url'
+        doi_url: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Doi Url'
         },
-        categories: {
-            items: {
-                type: 'string'
-            },
-            type: 'array',
-            title: 'Categories',
-            default: []
+        published: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Published'
+        },
+        updated: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Updated'
         },
         primary_category: {
             anyOf: [
@@ -1854,17 +2585,6 @@ export const PaperPublicSchema = {
             ],
             title: 'Primary Category'
         },
-        comment: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Comment'
-        },
         journal_ref: {
             anyOf: [
                 {
@@ -1876,7 +2596,7 @@ export const PaperPublicSchema = {
             ],
             title: 'Journal Ref'
         },
-        doi: {
+        comment: {
             anyOf: [
                 {
                     type: 'string'
@@ -1885,7 +2605,363 @@ export const PaperPublicSchema = {
                     type: 'null'
                 }
             ],
-            title: 'Doi'
+            title: 'Comment'
+        },
+        authors: {
+            items: {
+                '$ref': '#/components/schemas/AuthorPublic'
+            },
+            type: 'array',
+            title: 'Authors',
+            default: []
+        },
+        categories: {
+            items: {
+                '$ref': '#/components/schemas/CategoryPublic'
+            },
+            type: 'array',
+            title: 'Categories',
+            default: []
+        },
+        created_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Created At'
+        },
+        updated_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Updated At'
+        }
+    },
+    type: 'object',
+    required: ['id', 'arxiv_id'],
+    title: 'PaperPublic'
+} as const;
+
+export const PaperSyncTaskCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Name'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        title: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Title'
+        },
+        author: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Author'
+        },
+        abstract: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Abstract'
+        },
+        comment: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Comment'
+        },
+        journal_reference: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Journal Reference'
+        },
+        subject_category: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Subject Category'
+        },
+        report_number: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Report Number'
+        },
+        all: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'All'
+        },
+        id_list: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Id List'
+        },
+        start: {
+            type: 'integer',
+            title: 'Start',
+            default: 0
+        },
+        max_results: {
+            type: 'integer',
+            title: 'Max Results',
+            default: 200
+        },
+        sort_by: {
+            type: 'string',
+            title: 'Sort By',
+            default: 'submittedDate'
+        },
+        sort_order: {
+            type: 'string',
+            title: 'Sort Order',
+            default: 'descending'
+        },
+        begin_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Begin Date'
+        },
+        end_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'End Date'
+        },
+        crontab: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Crontab'
+        },
+        status: {
+            '$ref': '#/components/schemas/PaperSyncTaskStatus',
+            default: 'pending'
+        },
+        is_enabled: {
+            type: 'boolean',
+            title: 'Is Enabled',
+            default: true
+        }
+    },
+    type: 'object',
+    required: ['name', 'crontab'],
+    title: 'PaperSyncTaskCreate'
+} as const;
+
+export const PaperSyncTaskExecutionPublicSchema = {
+    properties: {
+        paper_sync_task_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Paper Sync Task Id'
+        },
+        task_name: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Task Name'
+        },
+        celery_task_id: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Celery Task Id'
+        },
+        celery_task_args: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Celery Task Args'
+        },
+        celery_task_kwargs: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Celery Task Kwargs'
+        },
+        status: {
+            type: 'string',
+            maxLength: 20,
+            title: 'Status',
+            default: 'pending'
+        },
+        started_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Started At'
+        },
+        completed_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Completed At'
+        },
+        result: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Result'
+        },
+        traceback: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Traceback'
+        },
+        worker: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Worker'
+        },
+        runtime: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Runtime'
         },
         id: {
             type: 'string',
@@ -1894,33 +2970,23 @@ export const PaperPublicSchema = {
         },
         created_at: {
             type: 'string',
-            format: 'date-time',
             title: 'Created At'
         },
         updated_at: {
             type: 'string',
-            format: 'date-time',
             title: 'Updated At'
-        },
-        authors_list: {
-            items: {
-                '$ref': '#/components/schemas/AuthorPublic'
-            },
-            type: 'array',
-            title: 'Authors List',
-            default: []
         }
     },
     type: 'object',
-    required: ['arxiv_id', 'title', 'summary', 'published', 'updated', 'html_url', 'id', 'created_at', 'updated_at'],
-    title: 'PaperPublic'
+    required: ['paper_sync_task_id', 'celery_task_id', 'id', 'created_at', 'updated_at'],
+    title: 'PaperSyncTaskExecutionPublic'
 } as const;
 
-export const PapersPublicSchema = {
+export const PaperSyncTaskExecutionsPublicSchema = {
     properties: {
         data: {
             items: {
-                '$ref': '#/components/schemas/PaperPublic'
+                '$ref': '#/components/schemas/PaperSyncTaskExecutionPublic'
             },
             type: 'array',
             title: 'Data'
@@ -1932,6 +2998,466 @@ export const PapersPublicSchema = {
     },
     type: 'object',
     required: ['data', 'count'],
+    title: 'PaperSyncTaskExecutionsPublic'
+} as const;
+
+export const PaperSyncTaskPublicSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Name'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        title: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Title'
+        },
+        author: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Author'
+        },
+        abstract: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Abstract'
+        },
+        comment: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Comment'
+        },
+        journal_reference: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Journal Reference'
+        },
+        subject_category: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Subject Category'
+        },
+        report_number: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Report Number'
+        },
+        all: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'All'
+        },
+        id_list: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Id List'
+        },
+        start: {
+            type: 'integer',
+            title: 'Start',
+            default: 0
+        },
+        max_results: {
+            type: 'integer',
+            title: 'Max Results',
+            default: 200
+        },
+        sort_by: {
+            type: 'string',
+            title: 'Sort By',
+            default: 'submittedDate'
+        },
+        sort_order: {
+            type: 'string',
+            title: 'Sort Order',
+            default: 'descending'
+        },
+        begin_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Begin Date'
+        },
+        end_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'End Date'
+        },
+        crontab: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Crontab'
+        },
+        status: {
+            '$ref': '#/components/schemas/PaperSyncTaskStatus',
+            default: 'pending'
+        },
+        is_enabled: {
+            type: 'boolean',
+            title: 'Is Enabled',
+            default: true
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        owner: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/UserPublic'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        created_at: {
+            type: 'string',
+            title: 'Created At'
+        },
+        updated_at: {
+            type: 'string',
+            title: 'Updated At'
+        }
+    },
+    type: 'object',
+    required: ['name', 'crontab', 'id', 'created_at', 'updated_at'],
+    title: 'PaperSyncTaskPublic'
+} as const;
+
+export const PaperSyncTaskStatusSchema = {
+    type: 'string',
+    enum: ['pending', 'running', 'success', 'failed', 'disabled'],
+    title: 'PaperSyncTaskStatus'
+} as const;
+
+export const PaperSyncTaskUpdateSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        title: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Title'
+        },
+        author: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Author'
+        },
+        abstract: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Abstract'
+        },
+        comment: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Comment'
+        },
+        journal_reference: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Journal Reference'
+        },
+        subject_category: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Subject Category'
+        },
+        report_number: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Report Number'
+        },
+        all: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'All'
+        },
+        id_list: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Id List'
+        },
+        start: {
+            type: 'integer',
+            title: 'Start',
+            default: 0
+        },
+        max_results: {
+            type: 'integer',
+            title: 'Max Results',
+            default: 200
+        },
+        sort_by: {
+            type: 'string',
+            title: 'Sort By',
+            default: 'submittedDate'
+        },
+        sort_order: {
+            type: 'string',
+            title: 'Sort Order',
+            default: 'descending'
+        },
+        begin_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Begin Date'
+        },
+        end_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'End Date'
+        },
+        crontab: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Crontab'
+        },
+        status: {
+            '$ref': '#/components/schemas/PaperSyncTaskStatus',
+            default: 'pending'
+        },
+        is_enabled: {
+            type: 'boolean',
+            title: 'Is Enabled',
+            default: true
+        }
+    },
+    type: 'object',
+    title: 'PaperSyncTaskUpdate'
+} as const;
+
+export const PaperSyncTasksPublicSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/PaperSyncTaskPublic'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'PaperSyncTasksPublic'
+} as const;
+
+export const PapersPublicSchema = {
+    properties: {
+        papers: {
+            items: {
+                '$ref': '#/components/schemas/PaperPublic'
+            },
+            type: 'array',
+            title: 'Papers'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['papers', 'count'],
     title: 'PapersPublic'
 } as const;
 

@@ -103,6 +103,11 @@ services:
       SMTP_TLS: "false"
       EMAILS_FROM_EMAIL: "noreply@example.com"
 
+  prestart:
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/alembic.ini:/app/alembic.ini
+
   beat:
     command: celery -A app.worker.celery beat -l debug
     volumes:

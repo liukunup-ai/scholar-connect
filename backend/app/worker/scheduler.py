@@ -7,21 +7,21 @@ from celery.schedules import crontab, schedule
 from sqlmodel import Session, select
 
 from app.core.database import engine
+from app.model.paper_sync_task import PaperSyncTask, PaperSyncTaskStatus
 from app.model.task import PeriodicScheduleType, Task, TaskType
-from app.model.crawl_task import CrawlTask, CrawlTaskStatus
 
 logger = logging.getLogger(__name__)
 
 
-class CrawlTaskScheduleEntry(ScheduleEntry):
-    def __init__(self, db_task: CrawlTask, app=None):
+class PaperSyncTaskScheduleEntry(ScheduleEntry):
+    def __init__(self, db_task: PaperSyncTask, app=None):
         self.db_task = db_task
-        
+
         # Parse cron expression "minute hour day month week"
-        parts = db_task.cron_expression.split()
+        parts = db_task.crontab.split()
         if len(parts) != 5:
-             parts = ["*", "*", "*", "*", "*"]
-             
+            parts = ["*", "*", "*", "*", "*"]
+
         schedule_obj = crontab(
             minute=parts[0],
             hour=parts[1],
@@ -29,22 +29,37 @@ class CrawlTaskScheduleEntry(ScheduleEntry):
             month_of_year=parts[3],
             day_of_week=parts[4],
         )
-        
+
+        # Parse start_date and end_date
+        begin_date = None
+        end_date = None
+        if db_task.begin_date:
+            begin_date = db_task.begin_date.strftime("%Y%m%d")
+        if db_task.end_date:
+            end_date = db_task.end_date.strftime("%Y%m%d")
+
         kwargs = {
-            "domain": db_task.field,
-            "keywords": db_task.keywords,
-            "time_range": db_task.time_range
+            "begin_date": begin_date,
+            "end_date": end_date,
+            "title": db_task.title,
+            "author": db_task.author,
+            "abstract": db_task.abstract,
+            "subject_category": db_task.subject_category,
+            "comment": db_task.comment,
+            "journal_reference": db_task.journal_reference,
+            "report_number": db_task.report_number,
+            "all": db_task.all,
         }
-        
+
         super().__init__(
-            name=f"crawl_task_{db_task.id}",
+            name=f"paper_sync_task_{db_task.id}",
             task="fetch_arxiv_papers",
             last_run_at=None,
             total_run_count=0,
             schedule=schedule_obj,
             args=[],
             kwargs=kwargs,
-            options={"headers": {"__crawl_task_id": str(db_task.id)}},
+            options={"headers": {"__paper_sync_task_id": str(db_task.id)}},
             app=app,
         )
 
@@ -167,22 +182,22 @@ class DatabaseScheduler(Scheduler):
                     except Exception as e:
                         logger.error(f"Error loading task {task.name}: {e}")
 
-                # Sync CrawlTasks
-                statement = select(CrawlTask).where(
-                    CrawlTask.is_enabled == True,
-                    CrawlTask.status != CrawlTaskStatus.DISABLED
+                # Sync PaperSyncTasks
+                statement = select(PaperSyncTask).where(
+                    PaperSyncTask.is_enabled == True,
+                    PaperSyncTask.status != PaperSyncTaskStatus.DISABLED,
                 )
-                crawl_tasks = session.exec(statement).all()
-                logger.info(f"Found {len(crawl_tasks)} enabled crawl tasks")
-                
-                for task in crawl_tasks:
+                paper_sync_tasks = session.exec(statement).all()
+                logger.info(f"Found {len(paper_sync_tasks)} enabled paper sync tasks")
+
+                for task in paper_sync_tasks:
                     try:
-                        entry = CrawlTaskScheduleEntry(task, app=self.app)
+                        entry = PaperSyncTaskScheduleEntry(task, app=self.app)
                         if entry.schedule:
                             new_schedule[entry.name] = entry
-                            logger.info(f"Added crawl task: {entry.name}")
+                            logger.info(f"Added paper sync task: {entry.name}")
                     except Exception as e:
-                        logger.error(f"Error loading crawl task {task.name}: {e}")
+                        logger.error(f"Error loading paper sync task {task.name}: {e}")
 
         except Exception as e:
             logger.error(f"Error syncing schedule from database: {e}")

@@ -17,6 +17,11 @@ from app.model.application import (
     ApplicationsPublic,
     ApplicationUpdate,
 )
+from app.model.author import (
+    Author,
+    AuthorPublic,
+    AuthorsPublic,
+)
 from app.model.base import (
     BaseDataModel,
     DateTime,
@@ -25,24 +30,12 @@ from app.model.base import (
     Token,
     TokenPayload,
 )
-from app.model.author import (
-    Author,
-    AuthorPublic,
-    AuthorsPublic,
-)
 from app.model.casbin_rule import CasbinRule
-from app.model.crawl_task import (
-    CrawlTask,
-    CrawlTaskBase,
-    CrawlTaskCreate,
-    CrawlTaskPublic,
-    CrawlTasksPublic,
-    CrawlTaskStatus,
-    CrawlTaskUpdate,
-)
-from app.model.crawl_task_execution import (
-    CrawlTaskExecution,
-    CrawlTaskExecutionPublic,
+from app.model.category import (
+    CategoriesPublic,
+    Category,
+    CategoryCreate,
+    CategoryPublic,
 )
 from app.model.group import (
     Group,
@@ -70,6 +63,19 @@ from app.model.paper import (
     Paper,
     PaperPublic,
     PapersPublic,
+)
+from app.model.paper_sync_task import (
+    PaperSyncTask,
+    PaperSyncTaskBase,
+    PaperSyncTaskCreate,
+    PaperSyncTaskPublic,
+    PaperSyncTasksPublic,
+    PaperSyncTaskStatus,
+    PaperSyncTaskUpdate,
+)
+from app.model.paper_sync_task_execution import (
+    PaperSyncTaskExecution,
+    PaperSyncTaskExecutionPublic,
 )
 from app.model.role import (
     Role,
@@ -170,8 +176,6 @@ __all__ = [
     "TaskExecutionUpdate",
     "TaskExecutionPublic",
     "TaskExecutionsPublic",
-    "CrawlTaskExecution",
-    "CrawlTaskExecutionPublic",
     "UserRegister",
     "User",
     "UserCreate",

@@ -1,28 +1,44 @@
-from datetime import datetime
-from typing import List, Optional
-from uuid import UUID
+import uuid
+from typing import TYPE_CHECKING
 
-from pydantic import ConfigDict
 from sqlmodel import Field, Relationship, SQLModel
 
-from .base import BaseDataModel
+from .base import BaseAuthorModel, BaseDataModel, DateTime
 from .link import PaperAuthorLink
 
-class AuthorBase(SQLModel):
-    name: str = Field(index=True)
-    affiliation: Optional[str] = None
+if TYPE_CHECKING:
+    from .paper import Paper
+
+
+class AuthorBase(BaseAuthorModel):
+    name: str = Field(max_length=255, nullable=False, unique=True, index=True)
+    affiliation: str | None = None  # 与 organization 重复
+
+
+class AuthorCreate(AuthorBase):
+    pass
+
+
+class AuthorUpdate(AuthorBase):
+    name: str | None = None
+
 
 class Author(AuthorBase, BaseDataModel, table=True):
     __tablename__ = "authors"
-    
-    papers: List["Paper"] = Relationship(back_populates="authors_list", link_model=PaperAuthorLink)
 
-class AuthorPublic(AuthorBase):
-    model_config = ConfigDict(from_attributes=True)
-    id: UUID
-    created_at: datetime
-    updated_at: datetime
+    papers: list["Paper"] = Relationship(
+        back_populates="authors", link_model=PaperAuthorLink
+    )
+
+
+class AuthorPublic(BaseAuthorModel):
+    id: uuid.UUID
+    name: str
+    affiliation: str | None = None
+    created_at: DateTime | None = None
+    updated_at: DateTime | None = None
+
 
 class AuthorsPublic(SQLModel):
-    data: List[AuthorPublic]
+    authors: list[AuthorPublic]
     count: int

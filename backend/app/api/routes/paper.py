@@ -1,14 +1,13 @@
-from typing import Any
-from uuid import UUID
 from datetime import datetime
+from uuid import UUID
 
 from fastapi import APIRouter
 from sqlalchemy.orm import selectinload
-from sqlmodel import func, select, or_
+from sqlmodel import func, or_, select
 
 from app.api.deps import SessionDep
-from app.model.paper import Paper, PapersPublic
 from app.model.link import PaperAuthorLink
+from app.model.paper import Paper, PapersPublic
 
 router = APIRouter()
 
@@ -22,19 +21,27 @@ def read_papers(
     keyword: str | None = None,
     start_date: datetime | None = None,
     end_date: datetime | None = None,
-) -> Any:
+) -> PapersPublic:
     """
     Retrieve papers.
     """
     count_statement = select(func.count()).select_from(Paper)
-    statement = select(Paper).options(selectinload(Paper.authors_list))
+    statement = select(Paper).options(
+        selectinload(Paper.authors), selectinload(Paper.categories)
+    )
 
     if author_id:
-        count_statement = count_statement.join(PaperAuthorLink).where(PaperAuthorLink.author_id == author_id)
-        statement = statement.join(PaperAuthorLink).where(PaperAuthorLink.author_id == author_id)
+        count_statement = count_statement.join(PaperAuthorLink).where(
+            PaperAuthorLink.author_id == author_id
+        )
+        statement = statement.join(PaperAuthorLink).where(
+            PaperAuthorLink.author_id == author_id
+        )
 
     if keyword:
-        keyword_filter = or_(Paper.title.contains(keyword), Paper.summary.contains(keyword))
+        keyword_filter = or_(
+            Paper.title.contains(keyword), Paper.summary.contains(keyword)
+        )
         count_statement = count_statement.where(keyword_filter)
         statement = statement.where(keyword_filter)
 
@@ -51,4 +58,4 @@ def read_papers(
     statement = statement.offset(skip).limit(limit).order_by(Paper.published.desc())
     papers = session.exec(statement).all()
 
-    return PapersPublic(data=papers, count=count)
+    return PapersPublic(papers=papers, count=count)

@@ -70,9 +70,9 @@ router.beforeEach(async (to, from, next) => {
                 children: [
                     ...routes,
                     {
-                        path: '/paper-search',
-                        name: 'PaperSearch',
-                        component: () => import('@/views/business/PaperSearch.vue')
+                        path: '/paper-sync-task-executions',
+                        name: 'PaperSyncTaskExecutions',
+                        component: () => import('@/views/business/PaperSyncTaskExecutions.vue')
                     }
                 ],
                 redirect: redirectPath

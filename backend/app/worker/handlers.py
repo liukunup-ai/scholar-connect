@@ -16,12 +16,12 @@ from sqlmodel import Session, select
 
 from app.core.database import engine
 from app.model import (
+    PaperSyncTask,
+    PaperSyncTaskExecution,
+    PaperSyncTaskStatus,
     Task,
     TaskExecution,
     TaskStatus,
-    CrawlTask,
-    CrawlTaskExecution,
-    CrawlTaskStatus,
 )
 
 logger = logging.getLogger(__name__)
@@ -54,32 +54,38 @@ def task_prerun_handler(task_id=None, task=None, *args, **kwargs):  # noqa: ARG0
 
     try:
         with Session(engine) as session:
-            # 1. Check for CrawlTask
+            # 1. Check for PaperSyncTask
             if (
                 task.request
                 and hasattr(task.request, "headers")
                 and task.request.headers
             ):
-                crawl_task_id = task.request.headers.get("__crawl_task_id")
-                if crawl_task_id:
-                    logger.info(f"Found __crawl_task_id in headers: {crawl_task_id}")
-                    crawl_task = session.get(CrawlTask, crawl_task_id)
-                    if crawl_task:
-                        logger.info(f"Creating new crawl task execution record for task: {crawl_task.name}")
-                        execution = CrawlTaskExecution(
-                            crawl_task_id=crawl_task.id,
-                            task_name=crawl_task.name,
+                paper_sync_task_id = task.request.headers.get("__paper_sync_task_id")
+                if paper_sync_task_id:
+                    logger.info(
+                        f"Found __paper_sync_task_id in headers: {paper_sync_task_id}"
+                    )
+                    paper_sync_task = session.get(PaperSyncTask, paper_sync_task_id)
+                    if paper_sync_task:
+                        logger.info(
+                            f"Creating new paper sync task execution record for task: {paper_sync_task.name}"
+                        )
+                        execution = PaperSyncTaskExecution(
+                            paper_sync_task_id=paper_sync_task.id,
+                            task_name=paper_sync_task.name,
                             celery_task_id=task_id,
                             celery_task_args=celery_task_args,
                             celery_task_kwargs=celery_task_kwargs,
-                            status=CrawlTaskStatus.RUNNING,
+                            status=PaperSyncTaskStatus.RUNNING,
                             started_at=datetime.now(timezone.utc),
-                            worker=task.request.hostname if task and task.request else None,
+                            worker=task.request.hostname
+                            if task and task.request
+                            else None,
                         )
                         session.add(execution)
-                        
-                        crawl_task.status = CrawlTaskStatus.RUNNING
-                        session.add(crawl_task)
+
+                        paper_sync_task.status = PaperSyncTaskStatus.RUNNING
+                        session.add(paper_sync_task)
                         session.commit()
                         return
 
@@ -167,31 +173,38 @@ def task_success_handler(sender=None, result=None, **kwargs):  # noqa: ARG001
     logger.info(f"Signal task_success received for task_id: {task_id}")
     try:
         with Session(engine) as session:
-            # Check CrawlTaskExecution first
-            statement = select(CrawlTaskExecution).where(
-                CrawlTaskExecution.celery_task_id == task_id
+            # Check PaperSyncTaskExecution first
+            statement = select(PaperSyncTaskExecution).where(
+                PaperSyncTaskExecution.celery_task_id == task_id
             )
-            crawl_execution = session.exec(statement).first()
-            
-            if crawl_execution:
-                logger.info(f"Updating crawl execution status to SUCCESS for task_id: {task_id}")
-                crawl_execution.status = CrawlTaskStatus.SUCCESS
-                crawl_execution.completed_at = datetime.now(timezone.utc)
-                if crawl_execution.started_at:
-                    started_at = crawl_execution.started_at
+            paper_sync_execution = session.exec(statement).first()
+
+            if paper_sync_execution:
+                logger.info(
+                    f"Updating paper sync execution status to SUCCESS for task_id: {task_id}"
+                )
+                paper_sync_execution.status = PaperSyncTaskStatus.SUCCESS
+                paper_sync_execution.completed_at = datetime.now(timezone.utc)
+                if paper_sync_execution.started_at:
+                    started_at = paper_sync_execution.started_at
                     if started_at.tzinfo is None:
                         started_at = started_at.replace(tzinfo=timezone.utc)
-                    completed_at = crawl_execution.completed_at
+                    completed_at = paper_sync_execution.completed_at
                     if completed_at.tzinfo is None:
                         completed_at = completed_at.replace(tzinfo=timezone.utc)
-                    crawl_execution.runtime = (completed_at - started_at).total_seconds()
-                crawl_execution.result = str(result)
-                session.add(crawl_execution)
-                
-                crawl_task = session.get(CrawlTask, crawl_execution.crawl_task_id)
-                if crawl_task:
-                    crawl_task.status = CrawlTaskStatus.SUCCESS
-                    session.add(crawl_task)
+                    paper_sync_execution.runtime = (
+                        completed_at - started_at
+                    ).total_seconds()
+                paper_sync_execution.result = str(result)
+                session.add(paper_sync_execution)
+
+                paper_sync_task = session.get(
+                    PaperSyncTask, paper_sync_execution.paper_sync_task_id
+                )
+                if paper_sync_task:
+                    paper_sync_task.status = PaperSyncTaskStatus.SUCCESS
+                    # paper_sync_task.finished_at = datetime.now(timezone.utc)
+                    session.add(paper_sync_task)
                 session.commit()
                 return
 
@@ -257,32 +270,39 @@ def task_failure_handler(
     )
     try:
         with Session(engine) as session:
-            # Check CrawlTaskExecution first
-            statement = select(CrawlTaskExecution).where(
-                CrawlTaskExecution.celery_task_id == task_id
+            # Check PaperSyncTaskExecution first
+            statement = select(PaperSyncTaskExecution).where(
+                PaperSyncTaskExecution.celery_task_id == task_id
             )
-            crawl_execution = session.exec(statement).first()
-            
-            if crawl_execution:
-                logger.info(f"Updating crawl execution status to FAILED for task_id: {task_id}")
-                crawl_execution.status = CrawlTaskStatus.FAILED
-                crawl_execution.completed_at = datetime.now(timezone.utc)
-                if crawl_execution.started_at:
-                    started_at = crawl_execution.started_at
+            paper_sync_execution = session.exec(statement).first()
+
+            if paper_sync_execution:
+                logger.info(
+                    f"Updating paper sync execution status to FAILED for task_id: {task_id}"
+                )
+                paper_sync_execution.status = PaperSyncTaskStatus.FAILED
+                paper_sync_execution.completed_at = datetime.now(timezone.utc)
+                if paper_sync_execution.started_at:
+                    started_at = paper_sync_execution.started_at
                     if started_at.tzinfo is None:
                         started_at = started_at.replace(tzinfo=timezone.utc)
-                    completed_at = crawl_execution.completed_at
+                    completed_at = paper_sync_execution.completed_at
                     if completed_at.tzinfo is None:
                         completed_at = completed_at.replace(tzinfo=timezone.utc)
-                    crawl_execution.runtime = (completed_at - started_at).total_seconds()
-                crawl_execution.result = str(exception)
-                crawl_execution.traceback = str(traceback)
-                session.add(crawl_execution)
-                
-                crawl_task = session.get(CrawlTask, crawl_execution.crawl_task_id)
-                if crawl_task:
-                    crawl_task.status = CrawlTaskStatus.FAILED
-                    session.add(crawl_task)
+                    paper_sync_execution.runtime = (
+                        completed_at - started_at
+                    ).total_seconds()
+                paper_sync_execution.result = str(exception)
+                paper_sync_execution.traceback = str(traceback)
+                session.add(paper_sync_execution)
+
+                paper_sync_task = session.get(
+                    PaperSyncTask, paper_sync_execution.paper_sync_task_id
+                )
+                if paper_sync_task:
+                    paper_sync_task.status = PaperSyncTaskStatus.FAILED
+                    # paper_sync_task.finished_at = datetime.now(timezone.utc)
+                    session.add(paper_sync_task)
                 session.commit()
                 return
 

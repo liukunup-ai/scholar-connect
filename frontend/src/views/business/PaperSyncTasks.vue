@@ -1,5 +1,5 @@
 <script setup>
-import { CrawlTaskService } from '@/client';
+import { CategoryService, PaperSyncTaskService } from '@/client';
 import { FilterMatchMode } from '@primevue/core/api';
 import * as cronstruePkg from 'cronstrue/i18n';
 import { useToast } from 'primevue/usetoast';
@@ -9,6 +9,7 @@ const cronstrue = cronstruePkg.default || cronstruePkg;
 const toast = useToast();
 const dt = ref();
 const tasks = ref(null);
+const categories = ref([]);
 const taskDialog = ref(false);
 const deleteTaskDialog = ref(false);
 const task = ref({});
@@ -32,15 +33,6 @@ const crontabParts = ref({
     dayOfWeek: '*'
 });
 
-const fieldOptions = [
-    { label: 'Artificial Intelligence (cs.AI)', value: 'cs.AI' },
-    { label: 'Computer Vision (cs.CV)', value: 'cs.CV' },
-    { label: 'Machine Learning (cs.LG)', value: 'cs.LG' },
-    { label: 'Computation and Language (cs.CL)', value: 'cs.CL' },
-    { label: 'Software Engineering (cs.SE)', value: 'cs.SE' },
-    { label: 'Robotics (cs.RO)', value: 'cs.RO' }
-];
-
 const taskStatuses = [
     { label: 'Pending', value: 'pending', severity: 'info' },
     { label: 'Running', value: 'running', severity: 'warn' },
@@ -59,14 +51,31 @@ const crontabDescription = computed(() => {
     }
 });
 
+const getCategoryLabel = (code) => {
+    if (!code) return '-';
+    const category = categories.value.find((c) => c.code === code);
+    return category ? `${category.code} - ${category.name_translated || category.name}` : code;
+};
+
 onMounted(() => {
     loadTasks();
+    loadCategories();
 });
+
+const loadCategories = async () => {
+    try {
+        const data = await CategoryService.readCategories({ limit: 1000 });
+        categories.value = data.categories;
+    } catch (error) {
+        console.error(error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to load categories', life: 3000 });
+    }
+};
 
 const loadTasks = async () => {
     loading.value = true;
     try {
-        const data = await CrawlTaskService.readCrawlTasks();
+        const data = await PaperSyncTaskService.readPaperSyncTasks();
         tasks.value = data.data;
     } catch (error) {
         console.error(error);
@@ -103,25 +112,27 @@ const saveTask = async () => {
 
     // Construct cron expression
     const { minute, hour, dayOfMonth, month, dayOfWeek } = crontabParts.value;
-    task.value.cron_expression = `${minute} ${hour} ${dayOfMonth} ${month} ${dayOfWeek}`;
+    task.value.crontab = `${minute} ${hour} ${dayOfMonth} ${month} ${dayOfWeek}`;
 
     // Construct time range
     if (timeRangeDates.value && timeRangeDates.value[0] && timeRangeDates.value[1]) {
-        const start = timeRangeDates.value[0].toISOString().split('T')[0];
-        const end = timeRangeDates.value[1].toISOString().split('T')[0];
-        task.value.time_range = `${start},${end}`;
+        task.value.begin_date = timeRangeDates.value[0].toISOString();
+        task.value.end_date = timeRangeDates.value[1].toISOString();
+    } else {
+        task.value.begin_date = null;
+        task.value.end_date = null;
     }
 
-    if (task.value.name && task.value.name.trim() && task.value.field && task.value.time_range && task.value.cron_expression) {
+    if (task.value.name && task.value.name.trim() && task.value.crontab) {
         try {
             if (task.value.id) {
-                await CrawlTaskService.updateCrawlTask({
+                await PaperSyncTaskService.updatePaperSyncTask({
                     id: task.value.id,
                     requestBody: task.value
                 });
                 toast.add({ severity: 'success', summary: 'Successful', detail: 'Task Updated', life: 3000 });
             } else {
-                await CrawlTaskService.createCrawlTask({
+                await PaperSyncTaskService.createPaperSyncTask({
                     requestBody: task.value
                 });
                 toast.add({ severity: 'success', summary: 'Successful', detail: 'Task Created', life: 3000 });
@@ -140,16 +151,15 @@ const editTask = (editTask) => {
     task.value = { ...editTask };
     
     // Parse time range
-    if (task.value.time_range && task.value.time_range.includes(',')) {
-        const [start, end] = task.value.time_range.split(',');
-        timeRangeDates.value = [new Date(start), new Date(end)];
+    if (task.value.begin_date && task.value.end_date) {
+        timeRangeDates.value = [new Date(task.value.begin_date), new Date(task.value.end_date)];
     } else {
         timeRangeDates.value = null;
     }
 
     // Parse cron expression
-    if (task.value.cron_expression) {
-        const parts = task.value.cron_expression.split(' ');
+    if (task.value.crontab) {
+        const parts = task.value.crontab.split(' ');
         if (parts.length >= 5) {
             crontabParts.value = {
                 minute: parts[0],
@@ -184,7 +194,7 @@ const confirmDeleteTask = (editTask) => {
 
 const deleteTask = async () => {
     try {
-        await CrawlTaskService.deleteCrawlTask({ id: task.value.id });
+        await PaperSyncTaskService.deletePaperSyncTask({ id: task.value.id });
         deleteTaskDialog.value = false;
         task.value = {};
         toast.add({ severity: 'success', summary: 'Successful', detail: 'Task Deleted', life: 3000 });
@@ -214,7 +224,7 @@ const openHistory = async (task) => {
 const loadExecutions = async (taskId) => {
     loadingExecutions.value = true;
     try {
-        const data = await CrawlTaskService.readCrawlTaskExecutions({ id: taskId });
+        const data = await PaperSyncTaskService.readPaperSyncTaskExecutions({ id: taskId });
         executions.value = data.data;
     } catch (error) {
         console.error(error);
@@ -253,7 +263,7 @@ const loadExecutions = async (taskId) => {
             >
                 <template #header>
                     <div class="flex flex-wrap gap-2 items-center justify-between">
-                        <h4 class="m-0">Manage Crawl Tasks</h4>
+                        <h4 class="m-0">Manage Paper Sync Tasks</h4>
                         <IconField>
                             <InputIcon>
                                 <i class="pi pi-search" />
@@ -262,12 +272,24 @@ const loadExecutions = async (taskId) => {
                         </IconField>
                     </div>
                 </template>
+                <template #empty>No paper sync tasks found.</template>
 
                 <Column field="name" header="Name" sortable style="min-width: 10rem"></Column>
-                <Column field="field" header="Field" sortable style="min-width: 8rem"></Column>
-                <Column field="keywords" header="Keywords" sortable style="min-width: 10rem"></Column>
-                <Column field="time_range" header="Time Range" sortable style="min-width: 8rem"></Column>
-                <Column field="cron_expression" header="Crontab" sortable style="min-width: 8rem"></Column>
+                <Column field="subject_category" header="Subject Category" sortable style="min-width: 8rem">
+                    <template #body="slotProps">
+                        {{ slotProps.data.subject_category || '-' }}
+                    </template>
+                </Column>
+                <Column field="all" header="Keywords" sortable style="min-width: 10rem"></Column>
+                <Column header="Time Range" sortable style="min-width: 8rem">
+                    <template #body="slotProps">
+                        <span v-if="slotProps.data.begin_date && slotProps.data.end_date">
+                            {{ new Date(slotProps.data.begin_date).toLocaleDateString() }} - {{ new Date(slotProps.data.end_date).toLocaleDateString() }}
+                        </span>
+                        <span v-else>-</span>
+                    </template>
+                </Column>
+                <Column field="crontab" header="Crontab" sortable style="min-width: 8rem"></Column>
                 <Column field="status" header="Status" sortable style="min-width: 8rem">
                     <template #body="slotProps">
                         <Tag :severity="getStatusSeverity(slotProps.data.status)" :value="getStatusLabel(slotProps.data.status)" />
@@ -291,33 +313,50 @@ const loadExecutions = async (taskId) => {
         <Dialog v-model:visible="taskDialog" :style="{ width: '600px' }" header="Task Details" :modal="true">
             <div class="flex flex-col gap-6">
                 <div>
-                    <label for="name" class="block font-bold mb-3">Name</label>
+                    <label for="name" class="block font-bold mb-3">Name *</label>
                     <InputText id="name" v-model.trim="task.name" required="true" autofocus :invalid="submitted && !task.name" fluid />
                     <small v-if="submitted && !task.name" class="text-red-500">Name is required.</small>
                 </div>
                 <div>
-                    <label for="field" class="block font-bold mb-3">Field</label>
-                    <Select id="field" v-model="task.field" :options="fieldOptions" optionLabel="label" optionValue="value" placeholder="Select a Field" :invalid="submitted && !task.field" fluid />
-                    <small v-if="submitted && !task.field" class="text-red-500">Field is required.</small>
+                    <label for="description" class="block font-bold mb-3">Description (Optional)</label>
+                    <Textarea id="description" v-model="task.description" rows="3" fluid />
                 </div>
                 <div>
-                    <label for="keywords" class="block font-bold mb-3">Keywords (Optional)</label>
-                    <InputText id="keywords" v-model.trim="task.keywords" fluid />
+                    <label for="subject_category" class="block font-bold mb-3">Subject Category (Optional)</label>
+                    <Select id="subject_category" v-model="task.subject_category" :options="categories" optionLabel="name" optionValue="code" placeholder="Select a Category" filter :filterFields="['code', 'name', 'name_translated']" showClear fluid>
+                        <template #option="slotProps">
+                            <div class="flex flex-col">
+                                <span class="font-bold">{{ slotProps.option.code }}</span>
+                                <span class="text-sm text-gray-500">{{ slotProps.option.name_translated || slotProps.option.name }}</span>
+                            </div>
+                        </template>
+                        <template #value="slotProps">
+                            <div v-if="slotProps.value" class="flex align-items-center">
+                                {{ getCategoryLabel(slotProps.value) }}
+                            </div>
+                            <span v-else>
+                                {{ slotProps.placeholder }}
+                            </span>
+                        </template>
+                    </Select>
                 </div>
                 <div>
-                    <label for="time_range" class="block font-bold mb-3">Time Range</label>
+                    <label for="all" class="block font-bold mb-3">Keywords (Optional)</label>
+                    <Textarea id="all" v-model="task.all" rows="3" fluid />
+                </div>
+                <div>
+                    <label for="time_range" class="block font-bold mb-3">Time Range (Optional)</label>
                     <div class="flex flex-col gap-2">
-                        <DatePicker v-model="timeRangeDates" selectionMode="range" :manualInput="false" showIcon fluid placeholder="Select Date Range" :invalid="submitted && !task.time_range" />
+                        <DatePicker v-model="timeRangeDates" selectionMode="range" :manualInput="false" showIcon fluid placeholder="Select Date Range" />
                         <div class="flex gap-2">
                             <Button label="Last Month" size="small" severity="secondary" outlined @click="setQuickDate('month')" />
                             <Button label="Last Quarter" size="small" severity="secondary" outlined @click="setQuickDate('quarter')" />
                             <Button label="Last Year" size="small" severity="secondary" outlined @click="setQuickDate('year')" />
                         </div>
                     </div>
-                    <small v-if="submitted && !task.time_range" class="text-red-500">Time Range is required.</small>
                 </div>
                 <div>
-                    <label class="block font-bold mb-3">Crontab</label>
+                    <label class="block font-bold mb-3">Crontab *</label>
                     <div class="border p-4 rounded">
                         <div class="grid grid-cols-5 gap-2 text-xs mb-2">
                             <span class="text-center font-semibold">Minute</span>
@@ -359,17 +398,37 @@ const loadExecutions = async (taskId) => {
             </template>
         </Dialog>
 
-        <Dialog v-model:visible="historyDialog" :style="{ width: '900px' }" header="Execution History" :modal="true">
+        <Dialog v-model:visible="historyDialog" :style="{ width: '1100px' }" header="Execution History" :modal="true">
             <DataTable :value="executions" :loading="loadingExecutions" paginator :rows="10" :rowsPerPageOptions="[5, 10, 25]">
-                <Column field="celery_task_id" header="Task ID" style="width: 20%"></Column>
+                <template #empty>No execution history found.</template>
+                <Column field="celery_task_id" header="Task ID" style="width: 15%"></Column>
                 <Column field="status" header="Status" style="width: 10%">
                     <template #body="slotProps">
                         <Tag :severity="getStatusSeverity(slotProps.data.status)" :value="getStatusLabel(slotProps.data.status)" />
                     </template>
                 </Column>
-                <Column field="created_at" header="Start Time" style="width: 20%">
+                <Column field="created_at" header="Start Time" style="width: 15%">
                     <template #body="slotProps">
                         {{ new Date(slotProps.data.created_at).toLocaleString() }}
+                    </template>
+                </Column>
+                <Column header="Progress" style="width: 15%">
+                    <template #body="slotProps">
+                        <div v-if="slotProps.data.total_pages > 0">
+                            Page {{ slotProps.data.current_page }} / {{ slotProps.data.total_pages }}
+                            <br/>
+                            <small>({{ slotProps.data.total_items }} items)</small>
+                        </div>
+                        <div v-else>-</div>
+                    </template>
+                </Column>
+                <Column header="Current Range" style="width: 20%">
+                    <template #body="slotProps">
+                        <div v-if="slotProps.data.current_start_date">
+                            {{ new Date(slotProps.data.current_start_date).toLocaleDateString() }}
+                            <span v-if="slotProps.data.current_end_date"> - {{ new Date(slotProps.data.current_end_date).toLocaleDateString() }}</span>
+                        </div>
+                        <div v-else>-</div>
                     </template>
                 </Column>
                 <Column field="runtime" header="Runtime (s)" style="width: 10%">
@@ -377,7 +436,7 @@ const loadExecutions = async (taskId) => {
                         {{ slotProps.data.runtime ? slotProps.data.runtime.toFixed(2) : '-' }}
                     </template>
                 </Column>
-                <Column field="result" header="Result" style="width: 40%">
+                <Column field="result" header="Result" style="width: 15%">
                     <template #body="slotProps">
                         <div class="truncate max-w-xs" :title="slotProps.data.result">{{ slotProps.data.result }}</div>
                     </template>

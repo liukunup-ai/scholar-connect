@@ -3,20 +3,23 @@ from fastapi import APIRouter
 from app.api.routes import (
     apis,
     application,
+    author,
+    category,
     celery,
-    crawl_task,
     group,
     item,
     login,
     menu,
     openapi,
+    paper,
+    paper_sync_task,
+    paper_sync_task_execution,
     policy,
     private,
     role,
     task,
     user,
     utils,
-    paper,
 )
 from app.api.routes import (
     settings as settings_route,
@@ -38,8 +41,11 @@ api_router.include_router(policy.router)
 # The business logic routers
 api_router.include_router(group.router)
 api_router.include_router(item.router)
+api_router.include_router(author.router)
+api_router.include_router(category.router)
 api_router.include_router(task.router)
-api_router.include_router(crawl_task.router)
+api_router.include_router(paper_sync_task.router)
+api_router.include_router(paper_sync_task_execution.router)
 api_router.include_router(apis.router)
 api_router.include_router(paper.router, prefix="/papers", tags=["papers"])
 

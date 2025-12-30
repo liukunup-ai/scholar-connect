@@ -11,10 +11,10 @@ from .role import Role, RolePublic
 if TYPE_CHECKING:
     from .api import Api
     from .application import Application
-    from .crawl_task import CrawlTask
     from .group import Group
     from .item import Item
     from .menu import Menu
+    from .paper_sync_task import PaperSyncTask
     from .task import Task
 
 
@@ -85,8 +85,8 @@ class User(UserBase, BaseDataModel, table=True):
     # Task
     tasks: list["Task"] = Relationship(back_populates="owner")
 
-    # CrawlTask
-    crawl_tasks: list["CrawlTask"] = Relationship(back_populates="owner")
+    # PaperSyncTask
+    paper_sync_tasks: list["PaperSyncTask"] = Relationship(back_populates="owner")
 
     # Group
     groups: list["Group"] = Relationship(back_populates="owner")

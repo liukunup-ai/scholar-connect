@@ -1,5 +1,7 @@
 import logging
+import re
 
+import httpx
 from sqlmodel import Session, and_, create_engine, select
 
 from app import crud
@@ -168,53 +170,32 @@ def init_db(session: Session) -> None:
                     "component": "@/views/business/Paper.vue",
                 },
                 {
-                    "label": "Paper Search",
-                    "icon": "pi pi-fw pi-search",
-                    "to": "/paper-search",
-                    "name": "paper-search",
-                    "component": "@/views/business/PaperSearch.vue",
+                    "label": "Authors",
+                    "icon": "pi pi-fw pi-user",
+                    "to": "/authors",
+                    "name": "authors",
+                    "component": "@/views/business/Authors.vue",
                 },
                 {
-                    "label": "Items",
-                    "icon": "pi pi-fw pi-list",
-                    "to": "/items",
-                    "name": "items",
-                    "component": "@/views/business/Items.vue",
-                },
-                {
-                    "label": "Groups",
-                    "icon": "pi pi-fw pi-users",
-                    "to": "/groups",
-                    "name": "groups",
-                    "component": "@/views/business/Groups.vue",
-                },
-                {
-                    "label": "Applications",
-                    "icon": "pi pi-fw pi-box",
-                    "to": "/applications",
-                    "name": "applications",
-                    "component": "@/views/business/Applications.vue",
+                    "label": "Categories",
+                    "icon": "pi pi-fw pi-tags",
+                    "to": "/categories",
+                    "name": "categories",
+                    "component": "@/views/business/Categories.vue",
                 },
                 {
                     "label": "Tasks",
-                    "icon": "pi pi-fw pi-clock",
-                    "to": "/tasks",
-                    "name": "tasks",
-                    "component": "@/views/business/Tasks.vue",
+                    "icon": "pi pi-fw pi-sync",
+                    "to": "/paper-sync-tasks",
+                    "name": "paper-sync-tasks",
+                    "component": "@/views/business/PaperSyncTasks.vue",
                 },
                 {
-                    "label": "Task Executions",
+                    "label": "Executions",
                     "icon": "pi pi-fw pi-history",
-                    "to": "/task-executions",
-                    "name": "task-executions",
-                    "component": "@/views/business/TaskExecutions.vue",
-                },
-                {
-                    "label": "Crawl Tasks",
-                    "icon": "pi pi-fw pi-cloud-download",
-                    "to": "/crawl-tasks",
-                    "name": "crawl-tasks",
-                    "component": "@/views/business/CrawlTasks.vue",
+                    "to": "/paper-sync-task-executions",
+                    "name": "paper-sync-task-executions",
+                    "component": "@/views/business/PaperSyncTaskExecutions.vue",
                 },
                 {
                     "label": "Profile",
@@ -669,12 +650,10 @@ def init_db(session: Session) -> None:
         "home",
         "dashboard",
         "papers",
-        "paper-search",
-        "items",
-        "groups",
-        "applications",
-        "tasks",
-        "task-executions",
+        "authors",
+        "categories",
+        "paper-sync-tasks",
+        "paper-sync-task-executions",
         "profile",
     ]
     for menu_name in user_menus:
@@ -684,12 +663,10 @@ def init_db(session: Session) -> None:
         "home",
         "dashboard",
         "papers",
-        "paper-search",
-        "items",
-        "groups",
-        "applications",
-        "tasks",
-        "task-executions",
+        "authors",
+        "categories",
+        "paper-sync-tasks",
+        "paper-sync-task-executions",
         "profile",
         "admin",
         "celery",
@@ -762,25 +739,98 @@ def init_db(session: Session) -> None:
                 session.add(group)
                 session.commit()
 
+    # 8. Create initial categories
+    logger.info("8/8 Creating initial categories...")
+    from app.model import Category, CategoryCreate
+
+    try:
+        response = httpx.get(
+            "https://arxiv.org/category_taxonomy", follow_redirects=True, timeout=30.0
+        )
+        content = response.text
+
+        # Regex to capture Code, Name, and Description
+        # Structure: <h4>Code <span>(Name)</span></h4> ... <p>Description</p>
+        matches = re.findall(
+            r"<h4>(.*?) <span>\((.*?)\)</span></h4>.*?<p>(.*?)</p>", content, re.DOTALL
+        )
+
+        logger.info(f"Found {len(matches)} categories from arXiv.")
+
+        for code, name, description in matches:
+            # Clean up
+            code = code.strip()
+            name = name.strip()
+            description = description.strip()
+
+            # Truncate description if too long
+            if len(description) > 512:
+                description = description[:509] + "..."
+
+            # Skip if code looks like garbage (e.g. contains HTML tags or is too long)
+            if len(code) > 20 or "<" in code:
+                continue
+
+            category = session.exec(
+                select(Category).where(Category.code == code)
+            ).first()
+
+            if not category:
+                category_in = CategoryCreate(
+                    code=code,
+                    name=name,
+                    description=description,
+                )
+                session.add(Category.model_validate(category_in))
+            else:
+                # Update existing category if needed
+                if category.name != name or category.description != description:
+                    category.name = name
+                    category.description = description
+                    session.add(category)
+
+        session.commit()
+
+    except Exception as e:
+        logger.error(f"Error fetching arXiv categories: {e}")
+        # Fallback to hardcoded list if fetch fails
+        categories = {
+            "cs.AI": "Artificial Intelligence",
+            "cs.CL": "Computation and Language",
+            "cs.CV": "Computer Vision and Pattern Recognition",
+            "cs.LG": "Machine Learning",
+        }
+        for code, name in categories.items():
+            category = session.exec(
+                select(Category).where(Category.code == code)
+            ).first()
+            if not category:
+                category_in = CategoryCreate(
+                    code=code,
+                    name=name,
+                    description=name,  # Use name as description fallback
+                )
+                session.add(Category.model_validate(category_in))
+                session.commit()
+
     # 8. Create initial tasks
     logger.info("8/8 Creating initial tasks...")
-    from app.model.task import Task, TaskType, PeriodicScheduleType, TaskStatus
-    
-    task_name = "Fetch ArXiv Papers"
-    task = session.exec(select(Task).where(Task.name == task_name)).first()
-    if not task:
-        task = Task(
-            name=task_name,
-            description="Periodically fetch papers from arXiv",
-            task_type=TaskType.PERIODIC,
-            periodic_schedule_type=PeriodicScheduleType.INTERVAL,
-            interval_hours=1,
-            celery_task_name="fetch_arxiv_papers",
-            status=TaskStatus.PENDING,
-            celery_task_kwargs='{"start_date": "2023-01-01", "end_date": "2023-01-07", "domain": "cs"}',
-            enabled=False
-        )
-        session.add(task)
-        session.commit()
+
+    # task_name = "Fetch ArXiv Papers"
+    # task = session.exec(select(Task).where(Task.name == task_name)).first()
+    # if not task:
+    #     task = Task(
+    #         name=task_name,
+    #         description="Periodically fetch papers from arXiv",
+    #         task_type=TaskType.PERIODIC,
+    #         periodic_schedule_type=PeriodicScheduleType.INTERVAL,
+    #         interval_hours=1,
+    #         celery_task_name="fetch_arxiv_papers",
+    #         status=TaskStatus.PENDING,
+    #         celery_task_kwargs='{"start_date": "2023-01-01", "end_date": "2023-01-07", "subject_category": "cs"}',
+    #         enabled=False,
+    #     )
+    #     session.add(task)
+    #     session.commit()
 
     logger.info("Database initialization complete.")

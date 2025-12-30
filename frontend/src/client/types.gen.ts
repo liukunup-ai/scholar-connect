@@ -78,12 +78,108 @@ export type ApplicationUpdate = {
     is_active?: (boolean | null);
 };
 
-export type AuthorPublic = {
+export type AuthorCreate = {
+    organization?: (string | null);
+    company?: (string | null);
+    department?: (string | null);
+    school?: (string | null);
+    phone?: (string | null);
+    email?: (string | null);
+    homepage?: (string | null);
+    facebook?: (string | null);
+    instagram?: (string | null);
+    youtube?: (string | null);
+    whatsapp?: (string | null);
+    tiktok?: (string | null);
+    twitter?: (string | null);
+    linkedin?: (string | null);
+    telegram?: (string | null);
+    snapchat?: (string | null);
+    reddit?: (string | null);
+    wechat?: (string | null);
+    qq?: (string | null);
+    weibo?: (string | null);
+    xiaohongshu?: (string | null);
+    zhihu?: (string | null);
+    bilibili?: (string | null);
+    github?: (string | null);
+    gitlab?: (string | null);
+    gitee?: (string | null);
+    csdn?: (string | null);
     name: string;
     affiliation?: (string | null);
+};
+
+export type AuthorPublic = {
+    organization?: (string | null);
+    company?: (string | null);
+    department?: (string | null);
+    school?: (string | null);
+    phone?: (string | null);
+    email?: (string | null);
+    homepage?: (string | null);
+    facebook?: (string | null);
+    instagram?: (string | null);
+    youtube?: (string | null);
+    whatsapp?: (string | null);
+    tiktok?: (string | null);
+    twitter?: (string | null);
+    linkedin?: (string | null);
+    telegram?: (string | null);
+    snapchat?: (string | null);
+    reddit?: (string | null);
+    wechat?: (string | null);
+    qq?: (string | null);
+    weibo?: (string | null);
+    xiaohongshu?: (string | null);
+    zhihu?: (string | null);
+    bilibili?: (string | null);
+    github?: (string | null);
+    gitlab?: (string | null);
+    gitee?: (string | null);
+    csdn?: (string | null);
     id: string;
-    created_at: string;
-    updated_at: string;
+    name: string;
+    affiliation?: (string | null);
+    created_at?: (string | null);
+    updated_at?: (string | null);
+};
+
+export type AuthorsPublic = {
+    authors: Array<AuthorPublic>;
+    count: number;
+};
+
+export type AuthorUpdate = {
+    organization?: (string | null);
+    company?: (string | null);
+    department?: (string | null);
+    school?: (string | null);
+    phone?: (string | null);
+    email?: (string | null);
+    homepage?: (string | null);
+    facebook?: (string | null);
+    instagram?: (string | null);
+    youtube?: (string | null);
+    whatsapp?: (string | null);
+    tiktok?: (string | null);
+    twitter?: (string | null);
+    linkedin?: (string | null);
+    telegram?: (string | null);
+    snapchat?: (string | null);
+    reddit?: (string | null);
+    wechat?: (string | null);
+    qq?: (string | null);
+    weibo?: (string | null);
+    xiaohongshu?: (string | null);
+    zhihu?: (string | null);
+    bilibili?: (string | null);
+    github?: (string | null);
+    gitlab?: (string | null);
+    gitee?: (string | null);
+    csdn?: (string | null);
+    name?: (string | null);
+    affiliation?: (string | null);
 };
 
 export type Body_Login_login_access_token = {
@@ -99,70 +195,27 @@ export type Body_User_upload_avatar = {
     file: (Blob | File);
 };
 
-export type CrawlTaskCreate = {
-    name: string;
-    field: string;
-    keywords?: (string | null);
-    time_range: string;
-    cron_expression: string;
-    status?: CrawlTaskStatus;
-    is_enabled?: boolean;
-    description?: (string | null);
-};
-
-export type CrawlTaskExecutionPublic = {
-    crawl_task_id: string;
-    task_name?: (string | null);
-    celery_task_id: string;
-    celery_task_args?: (string | null);
-    celery_task_kwargs?: (string | null);
-    status?: string;
-    started_at?: (string | null);
-    completed_at?: (string | null);
-    result?: (string | null);
-    traceback?: (string | null);
-    worker?: (string | null);
-    runtime?: (number | null);
-    id: string;
-    created_at: string;
-    updated_at: string;
-};
-
-export type CrawlTaskExecutionsPublic = {
-    data: Array<CrawlTaskExecutionPublic>;
+export type CategoriesPublic = {
+    categories: Array<CategoryPublic>;
     count: number;
 };
 
-export type CrawlTaskPublic = {
+export type CategoryCreate = {
     name: string;
-    field: string;
-    keywords?: (string | null);
-    time_range: string;
-    cron_expression: string;
-    status?: CrawlTaskStatus;
-    is_enabled?: boolean;
     description?: (string | null);
+};
+
+export type CategoryPublic = {
     id: string;
-    owner_id: string;
-    created_at: string;
-    updated_at: string;
+    code: string;
+    name: string;
+    description?: (string | null);
+    created_at?: (string | null);
+    updated_at?: (string | null);
 };
 
-export type CrawlTasksPublic = {
-    data: Array<CrawlTaskPublic>;
-    count: number;
-};
-
-export type CrawlTaskStatus = 'pending' | 'running' | 'success' | 'failed' | 'disabled';
-
-export type CrawlTaskUpdate = {
+export type CategoryUpdate = {
     name?: (string | null);
-    field?: (string | null);
-    keywords?: (string | null);
-    time_range?: (string | null);
-    cron_expression?: (string | null);
-    status?: (CrawlTaskStatus | null);
-    is_enabled?: (boolean | null);
     description?: (string | null);
 };
 
@@ -282,30 +335,132 @@ export type NewPassword = {
 };
 
 export type PaperPublic = {
-    arxiv_id: string;
-    title: string;
-    summary: string;
-    published: string;
-    updated: string;
-    authors?: Array<{
-        [key: string]: unknown;
-    }>;
-    pdf_url?: (string | null);
-    html_url: string;
-    categories?: Array<(string)>;
-    primary_category?: (string | null);
-    comment?: (string | null);
-    journal_ref?: (string | null);
-    doi?: (string | null);
     id: string;
-    created_at: string;
-    updated_at: string;
-    authors_list?: Array<AuthorPublic>;
+    arxiv_id: string;
+    title?: (string | null);
+    title_zh_cn?: (string | null);
+    summary?: (string | null);
+    summary_zh_cn?: (string | null);
+    html_url?: (string | null);
+    pdf_url?: (string | null);
+    doi_url?: (string | null);
+    published?: (string | null);
+    updated?: (string | null);
+    primary_category?: (string | null);
+    journal_ref?: (string | null);
+    comment?: (string | null);
+    authors?: Array<AuthorPublic>;
+    categories?: Array<CategoryPublic>;
+    created_at?: (string | null);
+    updated_at?: (string | null);
 };
 
 export type PapersPublic = {
-    data: Array<PaperPublic>;
+    papers: Array<PaperPublic>;
     count: number;
+};
+
+export type PaperSyncTaskCreate = {
+    name: string;
+    description?: (string | null);
+    title?: (string | null);
+    author?: (string | null);
+    abstract?: (string | null);
+    comment?: (string | null);
+    journal_reference?: (string | null);
+    subject_category?: (string | null);
+    report_number?: (string | null);
+    all?: (string | null);
+    id_list?: (string | null);
+    start?: number;
+    max_results?: number;
+    sort_by?: string;
+    sort_order?: string;
+    begin_date?: (string | null);
+    end_date?: (string | null);
+    crontab: string;
+    status?: PaperSyncTaskStatus;
+    is_enabled?: boolean;
+};
+
+export type PaperSyncTaskExecutionPublic = {
+    paper_sync_task_id: string;
+    task_name?: (string | null);
+    celery_task_id: string;
+    celery_task_args?: (string | null);
+    celery_task_kwargs?: (string | null);
+    status?: string;
+    started_at?: (string | null);
+    completed_at?: (string | null);
+    result?: (string | null);
+    traceback?: (string | null);
+    worker?: (string | null);
+    runtime?: (number | null);
+    id: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type PaperSyncTaskExecutionsPublic = {
+    data: Array<PaperSyncTaskExecutionPublic>;
+    count: number;
+};
+
+export type PaperSyncTaskPublic = {
+    name: string;
+    description?: (string | null);
+    title?: (string | null);
+    author?: (string | null);
+    abstract?: (string | null);
+    comment?: (string | null);
+    journal_reference?: (string | null);
+    subject_category?: (string | null);
+    report_number?: (string | null);
+    all?: (string | null);
+    id_list?: (string | null);
+    start?: number;
+    max_results?: number;
+    sort_by?: string;
+    sort_order?: string;
+    begin_date?: (string | null);
+    end_date?: (string | null);
+    crontab: string;
+    status?: PaperSyncTaskStatus;
+    is_enabled?: boolean;
+    id: string;
+    owner?: (UserPublic | null);
+    created_at: string;
+    updated_at: string;
+};
+
+export type PaperSyncTasksPublic = {
+    data: Array<PaperSyncTaskPublic>;
+    count: number;
+};
+
+export type PaperSyncTaskStatus = 'pending' | 'running' | 'success' | 'failed' | 'disabled';
+
+export type PaperSyncTaskUpdate = {
+    name?: (string | null);
+    description?: (string | null);
+    title?: (string | null);
+    author?: (string | null);
+    abstract?: (string | null);
+    comment?: (string | null);
+    journal_reference?: (string | null);
+    subject_category?: (string | null);
+    report_number?: (string | null);
+    all?: (string | null);
+    id_list?: (string | null);
+    start?: number;
+    max_results?: number;
+    sort_by?: string;
+    sort_order?: string;
+    begin_date?: (string | null);
+    end_date?: (string | null);
+    crontab?: (string | null);
+    status?: PaperSyncTaskStatus;
+    is_enabled?: boolean;
 };
 
 /**
@@ -645,6 +800,74 @@ export type ApplicationDeleteApplicationData = {
 
 export type ApplicationDeleteApplicationResponse = (Message);
 
+export type AuthorReadAuthorsData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type AuthorReadAuthorsResponse = (AuthorsPublic);
+
+export type AuthorCreateAuthorData = {
+    requestBody: AuthorCreate;
+};
+
+export type AuthorCreateAuthorResponse = (AuthorPublic);
+
+export type AuthorReadAuthorData = {
+    authorId: string;
+};
+
+export type AuthorReadAuthorResponse = (AuthorPublic);
+
+export type AuthorUpdateAuthorData = {
+    authorId: string;
+    requestBody: AuthorUpdate;
+};
+
+export type AuthorUpdateAuthorResponse = (AuthorPublic);
+
+export type AuthorDeleteAuthorData = {
+    authorId: string;
+};
+
+export type AuthorDeleteAuthorResponse = ({
+    [key: string]: unknown;
+});
+
+export type CategoryReadCategoriesData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type CategoryReadCategoriesResponse = (CategoriesPublic);
+
+export type CategoryCreateCategoryData = {
+    requestBody: CategoryCreate;
+};
+
+export type CategoryCreateCategoryResponse = (CategoryPublic);
+
+export type CategoryReadCategoryData = {
+    categoryId: string;
+};
+
+export type CategoryReadCategoryResponse = (CategoryPublic);
+
+export type CategoryUpdateCategoryData = {
+    categoryId: string;
+    requestBody: CategoryUpdate;
+};
+
+export type CategoryUpdateCategoryResponse = (CategoryPublic);
+
+export type CategoryDeleteCategoryData = {
+    categoryId: string;
+};
+
+export type CategoryDeleteCategoryResponse = ({
+    [key: string]: unknown;
+});
+
 export type CeleryGetWorkersResponse = (unknown);
 
 export type CeleryGetActiveTasksResponse = (unknown);
@@ -668,46 +891,6 @@ export type CeleryRevokeTaskResponse = (unknown);
 export type CeleryGetCeleryStatsResponse = (unknown);
 
 export type CeleryGetRegisteredTasksResponse = (unknown);
-
-export type CrawlTaskReadCrawlTasksData = {
-    limit?: number;
-    skip?: number;
-};
-
-export type CrawlTaskReadCrawlTasksResponse = (CrawlTasksPublic);
-
-export type CrawlTaskCreateCrawlTaskData = {
-    requestBody: CrawlTaskCreate;
-};
-
-export type CrawlTaskCreateCrawlTaskResponse = (CrawlTaskPublic);
-
-export type CrawlTaskReadCrawlTaskData = {
-    id: string;
-};
-
-export type CrawlTaskReadCrawlTaskResponse = (CrawlTaskPublic);
-
-export type CrawlTaskUpdateCrawlTaskData = {
-    id: string;
-    requestBody: CrawlTaskUpdate;
-};
-
-export type CrawlTaskUpdateCrawlTaskResponse = (CrawlTaskPublic);
-
-export type CrawlTaskDeleteCrawlTaskData = {
-    id: string;
-};
-
-export type CrawlTaskDeleteCrawlTaskResponse = (Message);
-
-export type CrawlTaskReadCrawlTaskExecutionsData = {
-    id: string;
-    limit?: number;
-    skip?: number;
-};
-
-export type CrawlTaskReadCrawlTaskExecutionsResponse = (CrawlTaskExecutionsPublic);
 
 export type GroupReadGroupsData = {
     limit?: number;
@@ -860,14 +1043,73 @@ export type OpenApiOpenapiDemoResponse = (Message);
 
 export type PapersReadPapersData = {
     authorId?: (string | null);
+    endDate?: (string | null);
+    keyword?: (string | null);
     limit?: number;
     skip?: number;
-    keyword?: (string | null);
     startDate?: (string | null);
-    endDate?: (string | null);
 };
 
 export type PapersReadPapersResponse = (PapersPublic);
+
+export type PaperSyncTaskReadPaperSyncTasksData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type PaperSyncTaskReadPaperSyncTasksResponse = (PaperSyncTasksPublic);
+
+export type PaperSyncTaskCreatePaperSyncTaskData = {
+    requestBody: PaperSyncTaskCreate;
+};
+
+export type PaperSyncTaskCreatePaperSyncTaskResponse = (PaperSyncTaskPublic);
+
+export type PaperSyncTaskReadPaperSyncTaskData = {
+    id: string;
+};
+
+export type PaperSyncTaskReadPaperSyncTaskResponse = (PaperSyncTaskPublic);
+
+export type PaperSyncTaskUpdatePaperSyncTaskData = {
+    id: string;
+    requestBody: PaperSyncTaskUpdate;
+};
+
+export type PaperSyncTaskUpdatePaperSyncTaskResponse = (PaperSyncTaskPublic);
+
+export type PaperSyncTaskDeletePaperSyncTaskData = {
+    id: string;
+};
+
+export type PaperSyncTaskDeletePaperSyncTaskResponse = (Message);
+
+export type PaperSyncTaskReadPaperSyncTaskExecutionsData = {
+    id: string;
+    limit?: number;
+    skip?: number;
+};
+
+export type PaperSyncTaskReadPaperSyncTaskExecutionsResponse = (PaperSyncTaskExecutionsPublic);
+
+export type PaperSyncTaskExecutionReadPaperSyncTaskExecutionsData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type PaperSyncTaskExecutionReadPaperSyncTaskExecutionsResponse = (PaperSyncTaskExecutionsPublic);
+
+export type PaperSyncTaskExecutionReadPaperSyncTaskExecutionData = {
+    id: string;
+};
+
+export type PaperSyncTaskExecutionReadPaperSyncTaskExecutionResponse = (PaperSyncTaskExecutionPublic);
+
+export type PaperSyncTaskExecutionDeletePaperSyncTaskExecutionData = {
+    id: string;
+};
+
+export type PaperSyncTaskExecutionDeletePaperSyncTaskExecutionResponse = (Message);
 
 export type PolicyReadPoliciesResponse = (Array<Policy>);
 

@@ -36,7 +36,7 @@ const loadPapers = async () => {
             params.authorId = selectedAuthorId.value;
         }
         const response = await PapersService.readPapers(params);
-        papers.value = response.data;
+        papers.value = response.papers;
         totalRecords.value = response.count;
     } catch (error) {
         console.error(error);
@@ -123,18 +123,14 @@ onMounted(() => {
                         </IconField>
                     </div>
                 </template>
+                <template #empty>No papers found.</template>
 
                 <Column field="arxiv_id" header="ID" sortable style="min-width: 8rem"></Column>
                 <Column field="title" header="Title" sortable style="min-width: 14rem"></Column>
-                <Column field="published" header="Published" sortable style="min-width: 10rem">
-                    <template #body="slotProps">
-                        {{ new Date(slotProps.data.published).toLocaleDateString() }}
-                    </template>
-                </Column>
                 <Column field="authors" header="Authors" style="min-width: 14rem">
                     <template #body="slotProps">
-                        <span v-if="slotProps.data.authors_list && slotProps.data.authors_list.length > 0">
-                            <span v-for="(author, index) in slotProps.data.authors_list" :key="author.id">
+                        <span v-if="slotProps.data.authors && slotProps.data.authors.length > 0">
+                            <span v-for="(author, index) in slotProps.data.authors" :key="author.id">
                                 <span 
                                     class="cursor-pointer text-blue-500 hover:underline font-medium"
                                     @click="filterByAuthor(author)"
@@ -142,28 +138,29 @@ onMounted(() => {
                                 >
                                     {{ author.name }}
                                 </span>
-                                {{ index < slotProps.data.authors_list.length - 1 ? ', ' : '' }}
-                            </span>
-                        </span>
-                        <span v-else>
-                            <span v-for="(author, index) in slotProps.data.authors" :key="index">
-                                {{ author.name }}{{ index < slotProps.data.authors.length - 1 ? ', ' : '' }}
+                                {{ index < slotProps.data.authors.length - 1 ? ', ' : '' }}
                             </span>
                         </span>
                     </template>
                 </Column>
-                <Column field="summary" header="Summary" style="min-width: 20rem">
+                <Column field="summary" header="Summary" style="min-width: 48rem">
                      <template #body="slotProps">
-                        <div class="truncate max-w-xs" :title="slotProps.data.summary">
+                        <div :title="slotProps.data.summary">
                             {{ slotProps.data.summary }}
                         </div>
                     </template>
                 </Column>
                 <Column field="primary_category" header="Category" sortable style="min-width: 8rem"></Column>
+                <Column field="published" header="Published" sortable style="min-width: 10rem">
+                    <template #body="slotProps">
+                        {{ new Date(slotProps.data.published).toLocaleDateString() }}
+                    </template>
+                </Column>
                 <Column header="Links" style="min-width: 8rem">
                     <template #body="slotProps">
                         <a :href="slotProps.data.pdf_url" target="_blank" class="text-blue-500 mr-2 hover:underline" v-if="slotProps.data.pdf_url">PDF</a>
-                        <a :href="slotProps.data.html_url" target="_blank" class="text-blue-500 hover:underline">HTML</a>
+                        <a :href="slotProps.data.html_url" target="_blank" class="text-blue-500 mr-2 hover:underline" v-if="slotProps.data.html_url">HTML</a>
+                        <a :href="slotProps.data.doi_url" target="_blank" class="text-blue-500 hover:underline" v-if="slotProps.data.doi_url">DOI</a>
                     </template>
                 </Column>
             </DataTable>

@@ -60,3 +60,42 @@ class BaseDataModel(SQLModel):
         sa_column_kwargs={"onupdate": lambda: datetime.now(timezone.utc)},
     )
     deleted_at: datetime | None = Field(default=None, index=True, nullable=True)
+
+
+class BaseAuthorModel(SQLModel):
+    """Base author model with optional contact and social media fields"""
+
+    # Organization related
+    organization: str | None = None
+    company: str | None = None
+    department: str | None = None
+    school: str | None = None
+
+    # Contact related
+    phone: str | None = None
+    email: str | None = None
+
+    # Social media related
+    homepage: str | None = None
+    facebook: str | None = None
+    instagram: str | None = None
+    youtube: str | None = None
+    whatsapp: str | None = None
+    tiktok: str | None = None
+    twitter: str | None = None
+    linkedin: str | None = None
+    telegram: str | None = None
+    snapchat: str | None = None
+    reddit: str | None = None
+    wechat: str | None = None
+    qq: str | None = None
+    weibo: str | None = None
+    xiaohongshu: str | None = None
+    zhihu: str | None = None
+    bilibili: str | None = None
+
+    # Code related
+    github: str | None = None
+    gitlab: str | None = None
+    gitee: str | None = None
+    csdn: str | None = None

@@ -332,15 +332,14 @@ def delete_task(
         raise HTTPException(status_code=400, detail="Not enough permissions")
 
     # Revoke related task executions
-    statement = select(TaskExecution).where(
-        TaskExecution.task_id == task_id, TaskExecution.completed_at is None
-    )
+    statement = select(TaskExecution).where(TaskExecution.task_id == task_id)
     executions = session.exec(statement).all()
     for execution in executions:
-        if execution.celery_task_id:
+        if execution.completed_at is None and execution.celery_task_id:
             celery_app.control.revoke(
                 execution.celery_task_id, terminate=True, signal="SIGKILL", timeout=10
             )
+        session.delete(execution)
 
     # Delete task
     session.delete(task)
