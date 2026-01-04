@@ -10,6 +10,7 @@ from .base import BaseDataModel, DateTime
 from .user import UserPublic
 
 if TYPE_CHECKING:
+    from .paper_task import PaperTask
     from .task_execution import TaskExecution
     from .user import User
 
@@ -93,6 +94,7 @@ class TaskBase(SQLModel):
     celery_task_id: str | None = Field(
         default=None, max_length=255
     )  # 最近一次的Celery任务ID
+    max_execution_records: int | None = Field(default=100)  # 保留最大执行记录数
 
 
 class TaskCreate(TaskBase):
@@ -119,6 +121,7 @@ class TaskUpdate(SQLModel):
     interval_days: int | None = None
     status: TaskStatus | None = None
     enabled: bool | None = None
+    max_execution_records: int | None = None
     last_run_time: datetime | None = None
     next_run_time: datetime | None = None
     celery_task_id: str | None = None
@@ -133,6 +136,10 @@ class Task(TaskBase, BaseDataModel, table=True):
 
     executions: list["TaskExecution"] = Relationship(
         back_populates="task", cascade_delete=True
+    )
+
+    paper_task: Optional["PaperTask"] = Relationship(
+        back_populates="task", sa_relationship_kwargs={"uselist": False}
     )
 
 

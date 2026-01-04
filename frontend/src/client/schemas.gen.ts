@@ -97,6 +97,7 @@ export const ApiTreeNodeSchema = {
             title: 'Key'
         },
         data: {
+            additionalProperties: true,
             type: 'object',
             title: 'Data'
         },
@@ -1439,7 +1440,7 @@ export const Body_Login_login_access_tokenSchema = {
             anyOf: [
                 {
                     type: 'string',
-                    pattern: 'password'
+                    pattern: '^password$'
                 },
                 {
                     type: 'null'
@@ -1453,6 +1454,7 @@ export const Body_Login_login_access_tokenSchema = {
         },
         password: {
             type: 'string',
+            format: 'password',
             title: 'Password'
         },
         scope: {
@@ -1480,6 +1482,7 @@ export const Body_Login_login_access_tokenSchema = {
                     type: 'null'
                 }
             ],
+            format: 'password',
             title: 'Client Secret'
         }
     },
@@ -1503,12 +1506,12 @@ export const Body_User_upload_avatarSchema = {
 
 export const CategoriesPublicSchema = {
     properties: {
-        categories: {
+        data: {
             items: {
                 '$ref': '#/components/schemas/CategoryPublic'
             },
             type: 'array',
-            title: 'Categories'
+            title: 'Data'
         },
         count: {
             type: 'integer',
@@ -1516,44 +1519,26 @@ export const CategoriesPublicSchema = {
         }
     },
     type: 'object',
-    required: ['categories', 'count'],
+    required: ['data', 'count'],
     title: 'CategoriesPublic'
 } as const;
 
 export const CategoryCreateSchema = {
     properties: {
-        name: {
+        code: {
             type: 'string',
             maxLength: 255,
-            title: 'Name'
+            title: 'Code'
         },
-        description: {
+        name: {
             anyOf: [
                 {
-                    type: 'string',
-                    maxLength: 512
+                    type: 'string'
                 },
                 {
                     type: 'null'
                 }
             ],
-            title: 'Description'
-        }
-    },
-    type: 'object',
-    required: ['name'],
-    title: 'CategoryCreate'
-} as const;
-
-export const CategoryPublicSchema = {
-    properties: {
-        id: {
-            type: 'string',
-            format: 'uuid',
-            title: 'Id'
-        },
-        name: {
-            type: 'string',
             title: 'Name'
         },
         description: {
@@ -1566,6 +1551,89 @@ export const CategoryPublicSchema = {
                 }
             ],
             title: 'Description'
+        },
+        name_translated: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name Translated'
+        },
+        description_translated: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description Translated'
+        }
+    },
+    type: 'object',
+    required: ['code'],
+    title: 'CategoryCreate'
+} as const;
+
+export const CategoryPublicSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        code: {
+            type: 'string',
+            title: 'Code'
+        },
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        name_translated: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name Translated'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        description_translated: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description Translated'
         },
         created_at: {
             anyOf: [
@@ -1591,12 +1659,23 @@ export const CategoryPublicSchema = {
         }
     },
     type: 'object',
-    required: ['id', 'name'],
+    required: ['id', 'code'],
     title: 'CategoryPublic'
 } as const;
 
 export const CategoryUpdateSchema = {
     properties: {
+        code: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Code'
+        },
         name: {
             anyOf: [
                 {
@@ -1618,6 +1697,28 @@ export const CategoryUpdateSchema = {
                 }
             ],
             title: 'Description'
+        },
+        name_translated: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name Translated'
+        },
+        description_translated: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description Translated'
         }
     },
     type: 'object',
@@ -1974,6 +2075,249 @@ export const ItemsPublicSchema = {
     type: 'object',
     required: ['items', 'total'],
     title: 'ItemsPublic'
+} as const;
+
+export const LLMProviderCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Name'
+        },
+        provider: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Provider'
+        },
+        base_url: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Base Url'
+        },
+        api_key: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Api Key'
+        },
+        model: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Model'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active',
+            default: true
+        },
+        is_default: {
+            type: 'boolean',
+            title: 'Is Default',
+            default: false
+        }
+    },
+    type: 'object',
+    required: ['name', 'provider'],
+    title: 'LLMProviderCreate'
+} as const;
+
+export const LLMProviderPublicSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        provider: {
+            type: 'string',
+            title: 'Provider'
+        },
+        base_url: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Base Url'
+        },
+        model: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Model'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active'
+        },
+        is_default: {
+            type: 'boolean',
+            title: 'Is Default'
+        },
+        created_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Created At'
+        },
+        updated_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Updated At'
+        }
+    },
+    type: 'object',
+    required: ['id', 'name', 'provider', 'is_active', 'is_default'],
+    title: 'LLMProviderPublic'
+} as const;
+
+export const LLMProviderUpdateSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        provider: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Provider'
+        },
+        base_url: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Base Url'
+        },
+        api_key: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 512
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Api Key'
+        },
+        model: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Model'
+        },
+        is_active: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Is Active'
+        },
+        is_default: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Is Default'
+        }
+    },
+    type: 'object',
+    title: 'LLMProviderUpdate'
+} as const;
+
+export const LLMProvidersPublicSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/LLMProviderPublic'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        total: {
+            type: 'integer',
+            title: 'Total'
+        }
+    },
+    type: 'object',
+    required: ['data', 'total'],
+    title: 'LLMProvidersPublic'
 } as const;
 
 export const MenuCreateSchema = {
@@ -2651,7 +2995,7 @@ export const PaperPublicSchema = {
     title: 'PaperPublic'
 } as const;
 
-export const PaperSyncTaskCreateSchema = {
+export const PaperTaskCreateSchema = {
     properties: {
         name: {
             type: 'string',
@@ -2669,6 +3013,12 @@ export const PaperSyncTaskCreateSchema = {
                 }
             ],
             title: 'Description'
+        },
+        cron_schedule: {
+            type: 'string',
+            maxLength: 64,
+            title: 'Cron Schedule',
+            default: '0 0 * * *'
         },
         title: {
             anyOf: [
@@ -2821,187 +3171,14 @@ export const PaperSyncTaskCreateSchema = {
                 }
             ],
             title: 'End Date'
-        },
-        crontab: {
-            type: 'string',
-            maxLength: 255,
-            title: 'Crontab'
-        },
-        status: {
-            '$ref': '#/components/schemas/PaperSyncTaskStatus',
-            default: 'pending'
-        },
-        is_enabled: {
-            type: 'boolean',
-            title: 'Is Enabled',
-            default: true
         }
     },
     type: 'object',
-    required: ['name', 'crontab'],
-    title: 'PaperSyncTaskCreate'
+    required: ['name'],
+    title: 'PaperTaskCreate'
 } as const;
 
-export const PaperSyncTaskExecutionPublicSchema = {
-    properties: {
-        paper_sync_task_id: {
-            type: 'string',
-            format: 'uuid',
-            title: 'Paper Sync Task Id'
-        },
-        task_name: {
-            anyOf: [
-                {
-                    type: 'string',
-                    maxLength: 255
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Task Name'
-        },
-        celery_task_id: {
-            type: 'string',
-            maxLength: 255,
-            title: 'Celery Task Id'
-        },
-        celery_task_args: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Celery Task Args'
-        },
-        celery_task_kwargs: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Celery Task Kwargs'
-        },
-        status: {
-            type: 'string',
-            maxLength: 20,
-            title: 'Status',
-            default: 'pending'
-        },
-        started_at: {
-            anyOf: [
-                {
-                    type: 'string',
-                    format: 'date-time'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Started At'
-        },
-        completed_at: {
-            anyOf: [
-                {
-                    type: 'string',
-                    format: 'date-time'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Completed At'
-        },
-        result: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Result'
-        },
-        traceback: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Traceback'
-        },
-        worker: {
-            anyOf: [
-                {
-                    type: 'string',
-                    maxLength: 255
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Worker'
-        },
-        runtime: {
-            anyOf: [
-                {
-                    type: 'number'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Runtime'
-        },
-        id: {
-            type: 'string',
-            format: 'uuid',
-            title: 'Id'
-        },
-        created_at: {
-            type: 'string',
-            title: 'Created At'
-        },
-        updated_at: {
-            type: 'string',
-            title: 'Updated At'
-        }
-    },
-    type: 'object',
-    required: ['paper_sync_task_id', 'celery_task_id', 'id', 'created_at', 'updated_at'],
-    title: 'PaperSyncTaskExecutionPublic'
-} as const;
-
-export const PaperSyncTaskExecutionsPublicSchema = {
-    properties: {
-        data: {
-            items: {
-                '$ref': '#/components/schemas/PaperSyncTaskExecutionPublic'
-            },
-            type: 'array',
-            title: 'Data'
-        },
-        count: {
-            type: 'integer',
-            title: 'Count'
-        }
-    },
-    type: 'object',
-    required: ['data', 'count'],
-    title: 'PaperSyncTaskExecutionsPublic'
-} as const;
-
-export const PaperSyncTaskPublicSchema = {
+export const PaperTaskPublicSchema = {
     properties: {
         name: {
             type: 'string',
@@ -3019,6 +3196,12 @@ export const PaperSyncTaskPublicSchema = {
                 }
             ],
             title: 'Description'
+        },
+        cron_schedule: {
+            type: 'string',
+            maxLength: 64,
+            title: 'Cron Schedule',
+            default: '0 0 * * *'
         },
         title: {
             anyOf: [
@@ -3171,20 +3354,6 @@ export const PaperSyncTaskPublicSchema = {
                 }
             ],
             title: 'End Date'
-        },
-        crontab: {
-            type: 'string',
-            maxLength: 255,
-            title: 'Crontab'
-        },
-        status: {
-            '$ref': '#/components/schemas/PaperSyncTaskStatus',
-            default: 'pending'
-        },
-        is_enabled: {
-            type: 'boolean',
-            title: 'Is Enabled',
-            default: true
         },
         id: {
             type: 'string',
@@ -3211,17 +3380,11 @@ export const PaperSyncTaskPublicSchema = {
         }
     },
     type: 'object',
-    required: ['name', 'crontab', 'id', 'created_at', 'updated_at'],
-    title: 'PaperSyncTaskPublic'
+    required: ['name', 'id', 'created_at', 'updated_at'],
+    title: 'PaperTaskPublic'
 } as const;
 
-export const PaperSyncTaskStatusSchema = {
-    type: 'string',
-    enum: ['pending', 'running', 'success', 'failed', 'disabled'],
-    title: 'PaperSyncTaskStatus'
-} as const;
-
-export const PaperSyncTaskUpdateSchema = {
+export const PaperTaskUpdateSchema = {
     properties: {
         name: {
             anyOf: [
@@ -3245,6 +3408,12 @@ export const PaperSyncTaskUpdateSchema = {
                 }
             ],
             title: 'Description'
+        },
+        cron_schedule: {
+            type: 'string',
+            maxLength: 64,
+            title: 'Cron Schedule',
+            default: '0 0 * * *'
         },
         title: {
             anyOf: [
@@ -3397,37 +3566,17 @@ export const PaperSyncTaskUpdateSchema = {
                 }
             ],
             title: 'End Date'
-        },
-        crontab: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Crontab'
-        },
-        status: {
-            '$ref': '#/components/schemas/PaperSyncTaskStatus',
-            default: 'pending'
-        },
-        is_enabled: {
-            type: 'boolean',
-            title: 'Is Enabled',
-            default: true
         }
     },
     type: 'object',
-    title: 'PaperSyncTaskUpdate'
+    title: 'PaperTaskUpdate'
 } as const;
 
-export const PaperSyncTasksPublicSchema = {
+export const PaperTasksPublicSchema = {
     properties: {
         data: {
             items: {
-                '$ref': '#/components/schemas/PaperSyncTaskPublic'
+                '$ref': '#/components/schemas/PaperTaskPublic'
             },
             type: 'array',
             title: 'Data'
@@ -3439,7 +3588,7 @@ export const PaperSyncTasksPublicSchema = {
     },
     type: 'object',
     required: ['data', 'count'],
-    title: 'PaperSyncTasksPublic'
+    title: 'PaperTasksPublic'
 } as const;
 
 export const PapersPublicSchema = {
@@ -4209,6 +4358,18 @@ export const TaskCreateSchema = {
                 }
             ],
             title: 'Celery Task Id'
+        },
+        max_execution_records: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Max Execution Records',
+            default: 100
         }
     },
     type: 'object',
@@ -4864,6 +5025,17 @@ export const TaskUpdateSchema = {
                 }
             ],
             title: 'Enabled'
+        },
+        max_execution_records: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Max Execution Records'
         },
         last_run_time: {
             anyOf: [

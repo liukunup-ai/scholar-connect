@@ -1,5 +1,7 @@
+import json
 import logging
 import re
+from datetime import datetime
 
 import httpx
 from sqlmodel import Session, and_, create_engine, select
@@ -11,13 +13,20 @@ from app.model import (
     ApiCreate,
     Application,
     ApplicationCreate,
+    Category,
+    CategoryCreate,
     Group,
     GroupCreate,
     Item,
     ItemCreate,
     Menu,
     MenuCreate,
+    PaperTask,
+    PeriodicScheduleType,
     Role,
+    Task,
+    TaskStatus,
+    TaskType,
     User,
     UserCreate,
 )
@@ -184,18 +193,11 @@ def init_db(session: Session) -> None:
                     "component": "@/views/business/Categories.vue",
                 },
                 {
-                    "label": "Tasks",
+                    "label": "Paper Tasks",
                     "icon": "pi pi-fw pi-sync",
                     "to": "/paper-sync-tasks",
                     "name": "paper-sync-tasks",
                     "component": "@/views/business/PaperSyncTasks.vue",
-                },
-                {
-                    "label": "Executions",
-                    "icon": "pi pi-fw pi-history",
-                    "to": "/paper-sync-task-executions",
-                    "name": "paper-sync-task-executions",
-                    "component": "@/views/business/PaperSyncTaskExecutions.vue",
                 },
                 {
                     "label": "Profile",
@@ -212,6 +214,27 @@ def init_db(session: Session) -> None:
             "label": "Admin",
             "name": "admin",
             "items": [
+                {
+                    "label": "LLM Provider",
+                    "icon": "pi pi-fw pi-server",
+                    "to": "/admin/llm-providers",
+                    "name": "llm-provider",
+                    "component": "@/views/business/LLMProviders.vue",
+                },
+                {
+                    "label": "Tasks",
+                    "icon": "pi pi-fw pi-sync",
+                    "to": "/tasks",
+                    "name": "tasks",
+                    "component": "@/views/business/Tasks.vue",
+                },
+                {
+                    "label": "Executions",
+                    "icon": "pi pi-fw pi-history",
+                    "to": "/task-executions",
+                    "name": "task-executions",
+                    "component": "@/views/business/TaskExecutions.vue",
+                },
                 {
                     "label": "Celery",
                     "icon": "pi pi-fw pi-server",
@@ -615,8 +638,28 @@ def init_db(session: Session) -> None:
             session.commit()
             session.refresh(existing_menu)
         else:
+            updated = False
             if existing_menu.sort != menu_sort_index:
                 existing_menu.sort = menu_sort_index
+                updated = True
+
+            # Update component and path if changed
+            if menu_data.get("component") and existing_menu.component != menu_data.get(
+                "component"
+            ):
+                existing_menu.component = menu_data.get("component")
+                updated = True
+
+            if menu_data.get("to") and existing_menu.to != menu_data.get("to"):
+                existing_menu.to = menu_data.get("to")
+                existing_menu.path = menu_data.get("to")
+                updated = True
+
+            if menu_data.get("name") and existing_menu.name != menu_data.get("name"):
+                existing_menu.name = menu_data.get("name")
+                updated = True
+
+            if updated:
                 session.add(existing_menu)
                 session.commit()
                 session.refresh(existing_menu)
@@ -640,7 +683,7 @@ def init_db(session: Session) -> None:
             create_menu_recursive(dev_menu)
 
     # 6. Create initial casbin policies for menu access control
-    logger.info("6/7 Creating initial casbin policies for menu access control...")
+    logger.info("6/9 Creating initial casbin policies for menu access control...")
     # Guest policies
     guest_menus = ["login", "register", "forgot-password", "reset-password"]
     for menu_name in guest_menus:
@@ -652,6 +695,8 @@ def init_db(session: Session) -> None:
         "papers",
         "authors",
         "categories",
+        "tasks",
+        "task-executions",
         "paper-sync-tasks",
         "paper-sync-task-executions",
         "profile",
@@ -665,6 +710,8 @@ def init_db(session: Session) -> None:
         "papers",
         "authors",
         "categories",
+        "tasks",
+        "task-executions",
         "paper-sync-tasks",
         "paper-sync-task-executions",
         "profile",
@@ -674,13 +721,14 @@ def init_db(session: Session) -> None:
         "apis",
         "roles",
         "users",
+        "llm-provider",
         "settings",
     ]
     for menu_name in admin_menus:
         enforcer.add_policy("menu:admin", menu_name, "visible")
 
     # 7. Create initial data for dev & testing
-    logger.info("7/7 Creating initial data for dev & testing...")
+    logger.info("7/9 Creating initial data for dev & testing...")
     if settings.ENVIRONMENT == "local":
         for i in range(1, 52):
             # Create users
@@ -740,22 +788,26 @@ def init_db(session: Session) -> None:
                 session.commit()
 
     # 8. Create initial categories
-    logger.info("8/8 Creating initial categories...")
-    from app.model import Category, CategoryCreate
+    logger.info("8/9 Creating initial categories...")
 
     try:
         response = httpx.get(
-            "https://arxiv.org/category_taxonomy", follow_redirects=True, timeout=30.0
+            "https://arxiv.org/category_taxonomy", follow_redirects=True, timeout=60.0
         )
         content = response.text
 
         # Regex to capture Code, Name, and Description
         # Structure: <h4>Code <span>(Name)</span></h4> ... <p>Description</p>
         matches = re.findall(
-            r"<h4>(.*?) <span>\((.*?)\)</span></h4>.*?<p>(.*?)</p>", content, re.DOTALL
+            r"<h4>\s*([a-zA-Z0-9.-]+)\s*<span>\((.*?)\)</span></h4>.*?<p>(.*?)</p>",
+            content,
+            re.DOTALL,
         )
 
-        logger.info(f"Found {len(matches)} categories from arXiv.")
+        # Sort matches by code
+        matches.sort(key=lambda x: x[0])
+
+        logger.info(f"    Found {len(matches)} categories from arXiv.")
 
         for code, name, description in matches:
             # Clean up
@@ -764,8 +816,8 @@ def init_db(session: Session) -> None:
             description = description.strip()
 
             # Truncate description if too long
-            if len(description) > 512:
-                description = description[:509] + "..."
+            # if len(description) > 512:
+            #     description = description[:509] + "..."
 
             # Skip if code looks like garbage (e.g. contains HTML tags or is too long)
             if len(code) > 20 or "<" in code:
@@ -792,13 +844,12 @@ def init_db(session: Session) -> None:
         session.commit()
 
     except Exception as e:
-        logger.error(f"Error fetching arXiv categories: {e}")
+        logger.error(f"Error fetching categories from arXiv: {e}")
         # Fallback to hardcoded list if fetch fails
         categories = {
-            "cs.AI": "Artificial Intelligence",
-            "cs.CL": "Computation and Language",
             "cs.CV": "Computer Vision and Pattern Recognition",
-            "cs.LG": "Machine Learning",
+            "cs.DB": "Databases",
+            "cs.OS": "Operating Systems",
         }
         for code, name in categories.items():
             category = session.exec(
@@ -808,29 +859,97 @@ def init_db(session: Session) -> None:
                 category_in = CategoryCreate(
                     code=code,
                     name=name,
-                    description=name,  # Use name as description fallback
                 )
                 session.add(Category.model_validate(category_in))
                 session.commit()
 
     # 8. Create initial tasks
-    logger.info("8/8 Creating initial tasks...")
+    logger.info("9/9 Creating initial tasks...")
 
-    # task_name = "Fetch ArXiv Papers"
-    # task = session.exec(select(Task).where(Task.name == task_name)).first()
-    # if not task:
-    #     task = Task(
-    #         name=task_name,
-    #         description="Periodically fetch papers from arXiv",
-    #         task_type=TaskType.PERIODIC,
-    #         periodic_schedule_type=PeriodicScheduleType.INTERVAL,
-    #         interval_hours=1,
-    #         celery_task_name="fetch_arxiv_papers",
-    #         status=TaskStatus.PENDING,
-    #         celery_task_kwargs='{"start_date": "2023-01-01", "end_date": "2023-01-07", "subject_category": "cs"}',
-    #         enabled=False,
-    #     )
-    #     session.add(task)
-    #     session.commit()
+    tasks_to_create = [
+        {
+            "name": "Fetch arXiv Papers",
+            "description": "Fetch papers from arXiv",
+            "task_type": TaskType.ASYNC,
+            "celery_task_name": "fetch_arxiv_papers",
+            "status": TaskStatus.PENDING,
+            "celery_task_kwargs": '{"begin_date": "20251201", "end_date": "20251210", "subject_category": "cs.AI", "all": "Transformer"}',
+            "enabled": True,
+        },
+        {
+            "name": "Translate Paper Title",
+            "description": "Translate paper titles to Chinese",
+            "task_type": TaskType.PERIODIC,
+            "periodic_schedule_type": PeriodicScheduleType.CRONTAB,
+            "crontab_minute": "0-59/4",
+            "celery_task_name": "translate_paper_title",
+            "status": TaskStatus.PENDING,
+            "enabled": False,
+            "max_execution_records": 10,
+        },
+        {
+            "name": "Translate Paper Summary",
+            "description": "Translate paper summaries to Chinese",
+            "task_type": TaskType.PERIODIC,
+            "periodic_schedule_type": PeriodicScheduleType.CRONTAB,
+            "crontab_minute": "1-59/4",
+            "celery_task_name": "translate_paper_summary",
+            "status": TaskStatus.PENDING,
+            "enabled": False,
+            "max_execution_records": 10,
+        },
+        {
+            "name": "Translate Category Name",
+            "description": "Translate category names to Chinese",
+            "task_type": TaskType.PERIODIC,
+            "periodic_schedule_type": PeriodicScheduleType.CRONTAB,
+            "crontab_minute": "2-59/4",
+            "celery_task_name": "translate_category_name",
+            "status": TaskStatus.PENDING,
+            "enabled": False,
+            "max_execution_records": 10,
+        },
+        {
+            "name": "Translate Category Description",
+            "description": "Translate category descriptions to Chinese",
+            "task_type": TaskType.PERIODIC,
+            "periodic_schedule_type": PeriodicScheduleType.CRONTAB,
+            "crontab_minute": "3-59/4",
+            "celery_task_name": "translate_category_description",
+            "status": TaskStatus.PENDING,
+            "enabled": False,
+            "max_execution_records": 10,
+        },
+    ]
+
+    for task_data in tasks_to_create:
+        task = session.exec(
+            select(Task).where(Task.celery_task_name == task_data["celery_task_name"])
+        ).first()
+        if not task:
+            task = Task(**task_data)
+            session.add(task)
+            session.commit()
+            session.refresh(task)
+
+        # Create PaperTask for Fetch arXiv Papers
+        if task.celery_task_name == "fetch_arxiv_papers":
+            paper_task = session.exec(
+                select(PaperTask).where(PaperTask.task_id == task.id)
+            ).first()
+            if not paper_task:
+                kwargs = json.loads(task_data["celery_task_kwargs"])
+                paper_task = PaperTask(
+                    name=task.name,
+                    description=task.description,
+                    task_id=task.id,
+                    owner_id=user.id,
+                    subject_category=kwargs.get("subject_category"),
+                    all=kwargs.get("all"),
+                    begin_date=datetime.strptime(kwargs.get("begin_date"), "%Y%m%d"),
+                    end_date=datetime.strptime(kwargs.get("end_date"), "%Y%m%d"),
+                )
+                session.add(paper_task)
+                session.commit()
 
     logger.info("Database initialization complete.")

@@ -177,7 +177,8 @@ const openNew = () => {
         interval_seconds: null,
         interval_minutes: null,
         interval_hours: null,
-        interval_days: null
+        interval_days: null,
+        max_execution_records: 100
     };
     submitted.value = false;
     taskDialog.value = true;
@@ -579,6 +580,12 @@ const setNow = () => {
                 <div>
                     <label for="celery_task_kwargs" class="block font-bold mb-3">Task Kwargs (JSON Object)</label>
                     <Textarea id="celery_task_kwargs" v-model="task.celery_task_kwargs" placeholder='{"key": "value"}' rows="3" fluid />
+                </div>
+
+                <div>
+                    <label for="max_execution_records" class="block font-bold mb-3">Max Execution Records</label>
+                    <InputNumber id="max_execution_records" v-model="task.max_execution_records" :min="0" showButtons fluid />
+                    <small class="text-gray-500">Set to 0 to keep all records (not recommended for high frequency tasks).</small>
                 </div>
             </div>
 

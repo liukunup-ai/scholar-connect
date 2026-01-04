@@ -198,10 +198,10 @@ def upgrade() -> None:
     # Categories
     op.create_table('categories',
     sa.Column('code', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
-    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
-    sa.Column('name_translated', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
-    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(length=1024), nullable=True),
-    sa.Column('description_translated', sqlmodel.sql.sqltypes.AutoString(length=1024), nullable=True),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('name_translated', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('description_translated', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
@@ -214,10 +214,10 @@ def upgrade() -> None:
     # Papers
     op.create_table('papers',
     sa.Column('arxiv_id', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
-    sa.Column('title', sa.Text(), nullable=True),
-    sa.Column('title_zh_cn', sa.Text(), nullable=True),
-    sa.Column('summary', sa.Text(), nullable=True),
-    sa.Column('summary_zh_cn', sa.Text(), nullable=True),
+    sa.Column('title', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('title_zh_cn', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('summary', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('summary_zh_cn', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('html_url', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('pdf_url', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('doi_url', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
@@ -266,69 +266,6 @@ def upgrade() -> None:
     op.create_index(op.f('ix_items_name'), 'items', ['name'])
     op.create_index(op.f('ix_items_id'), 'items', ['id'], unique=True)
     op.create_index(op.f('ix_items_deleted_at'), 'items', ['deleted_at'])
-    
-    # Paper Sync Tasks
-    op.create_table('paper_sync_tasks',
-    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
-    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('title', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('author', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('abstract', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('comment', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('journal_reference', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('subject_category', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('report_number', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('all', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('id_list', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
-    sa.Column('start', sa.Integer(), nullable=False),
-    sa.Column('max_results', sa.Integer(), nullable=False),
-    sa.Column('sort_by', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
-    sa.Column('sort_order', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
-    sa.Column('begin_date', sa.DateTime(), nullable=True),
-    sa.Column('end_date', sa.DateTime(), nullable=True),
-    sa.Column('crontab', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
-    sa.Column('status', sa.String(), nullable=False),
-    sa.Column('is_enabled', sa.Boolean(), nullable=False),
-    sa.Column('owner_id', sa.Uuid(), nullable=False),
-    sa.Column('id', sa.Uuid(), nullable=False),
-    sa.Column('created_at', sa.DateTime(), nullable=False),
-    sa.Column('updated_at', sa.DateTime(), nullable=False),
-    sa.Column('deleted_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['owner_id'], ['users.id'], ),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_index(op.f('ix_paper_sync_tasks_name'), 'paper_sync_tasks', ['name'])
-    op.create_index(op.f('ix_paper_sync_tasks_id'), 'paper_sync_tasks', ['id'], unique=True)
-    op.create_index(op.f('ix_paper_sync_tasks_deleted_at'), 'paper_sync_tasks', ['deleted_at'])
-    # Paper Sync Task Executions
-    op.create_table('paper_sync_task_executions',
-    sa.Column('paper_sync_task_id', sa.Uuid(), nullable=False),
-    sa.Column('task_name', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
-    sa.Column('celery_task_id', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
-    sa.Column('celery_task_args', sa.Text(), nullable=True),
-    sa.Column('celery_task_kwargs', sa.Text(), nullable=True),
-    sa.Column('status', sqlmodel.sql.sqltypes.AutoString(length=20), nullable=False),
-    sa.Column('started_at', sa.DateTime(), nullable=True),
-    sa.Column('completed_at', sa.DateTime(), nullable=True),
-    sa.Column('result', sa.Text(), nullable=True),
-    sa.Column('traceback', sa.Text(), nullable=True),
-    sa.Column('worker', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
-    sa.Column('runtime', sa.Float(), nullable=True),
-    sa.Column('current_begin', sa.DateTime(), nullable=True),
-    sa.Column('current_end', sa.DateTime(), nullable=True),
-    sa.Column('current_page', sa.Integer(), nullable=True),
-    sa.Column('total_pages', sa.Integer(), nullable=True),
-    sa.Column('total_records', sa.Integer(), nullable=True),
-    sa.Column('id', sa.Uuid(), nullable=False),
-    sa.Column('created_at', sa.DateTime(), nullable=False),
-    sa.Column('updated_at', sa.DateTime(), nullable=False),
-    sa.Column('deleted_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['paper_sync_task_id'], ['paper_sync_tasks.id'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_index(op.f('ix_paper_sync_task_executions_celery_task_id'), 'paper_sync_task_executions', ['celery_task_id'], unique=True)
-    op.create_index(op.f('ix_paper_sync_task_executions_id'), 'paper_sync_task_executions', ['id'], unique=True)
-    op.create_index(op.f('ix_paper_sync_task_executions_deleted_at'), 'paper_sync_task_executions', ['deleted_at'])
     # Tasks
     op.create_table('tasks',
     sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
@@ -353,6 +290,7 @@ def upgrade() -> None:
     sa.Column('last_run_time', sa.DateTime(), nullable=True),
     sa.Column('next_run_time', sa.DateTime(), nullable=True),
     sa.Column('celery_task_id', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
+    sa.Column('max_execution_records', sa.Integer(), nullable=True),
     sa.Column('owner_id', sa.Uuid(), nullable=True),
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
@@ -388,6 +326,59 @@ def upgrade() -> None:
     op.create_index(op.f('ix_task_executions_celery_task_id'), 'task_executions', ['celery_task_id'], unique=True)
     op.create_index(op.f('ix_task_executions_id'), 'task_executions', ['id'], unique=True)
     op.create_index(op.f('ix_task_executions_deleted_at'), 'task_executions', ['deleted_at'])
+    # Paper Tasks
+    op.create_table('paper_tasks',
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
+    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('cron_schedule', sqlmodel.sql.sqltypes.AutoString(length=64), nullable=False, server_default="0 0 * * *"),
+    sa.Column('title', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('author', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('abstract', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('comment', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('journal_reference', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('subject_category', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('report_number', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('all', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('id_list', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('start', sa.Integer(), nullable=False),
+    sa.Column('max_results', sa.Integer(), nullable=False),
+    sa.Column('sort_by', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
+    sa.Column('sort_order', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
+    sa.Column('begin_date', sa.DateTime(), nullable=True),
+    sa.Column('end_date', sa.DateTime(), nullable=True),
+    sa.Column('task_id', sa.Uuid(), nullable=True),
+    sa.Column('owner_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=False),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['owner_id'], ['users.id'], ),
+    sa.ForeignKeyConstraint(['task_id'], ['tasks.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_paper_tasks_name'), 'paper_tasks', ['name'])
+    op.create_index(op.f('ix_paper_tasks_id'), 'paper_tasks', ['id'], unique=True)
+    op.create_index(op.f('ix_paper_tasks_deleted_at'), 'paper_tasks', ['deleted_at'])
+    # LLM Providers
+    op.create_table('llm_providers',
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
+    sa.Column('provider', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
+    sa.Column('base_url', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('api_key', sqlmodel.sql.sqltypes.AutoString(length=512), nullable=True),
+    sa.Column('model', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.Column('is_default', sa.Boolean(), nullable=False),
+    sa.Column('owner_id', sa.Uuid(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=False),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['owner_id'], ['users.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_llm_providers_name'), 'llm_providers', ['name'])
+    op.create_index(op.f('ix_llm_providers_id'), 'llm_providers', ['id'], unique=True)
+    op.create_index(op.f('ix_llm_providers_deleted_at'), 'llm_providers', ['deleted_at'])
     # System Settings
     op.create_table('system_settings',
     sa.Column('key', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
@@ -403,6 +394,16 @@ def downgrade() -> None:
     # System Settings
     op.drop_index(op.f('ix_system_settings_key'), table_name='system_settings')
     op.drop_table('system_settings')
+    # LLM Providers
+    op.drop_index(op.f('ix_llm_providers_deleted_at'), table_name='llm_providers')
+    op.drop_index(op.f('ix_llm_providers_id'), table_name='llm_providers')
+    op.drop_index(op.f('ix_llm_providers_name'), table_name='llm_providers')
+    op.drop_table('llm_providers')
+    # Paper Tasks
+    op.drop_index(op.f('ix_paper_tasks_deleted_at'), table_name='paper_tasks')
+    op.drop_index(op.f('ix_paper_tasks_id'), table_name='paper_tasks')
+    op.drop_index(op.f('ix_paper_tasks_name'), table_name='paper_tasks')
+    op.drop_table('paper_tasks')
     # Task Executions
     op.drop_index(op.f('ix_task_executions_deleted_at'), table_name='task_executions')
     op.drop_index(op.f('ix_task_executions_id'), table_name='task_executions')
@@ -413,16 +414,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_tasks_id'), table_name='tasks')
     op.drop_index(op.f('ix_tasks_name'), table_name='tasks')
     op.drop_table('tasks')
-    # Paper Sync Task Executions
-    op.drop_index(op.f('ix_paper_sync_task_executions_deleted_at'), table_name='paper_sync_task_executions')
-    op.drop_index(op.f('ix_paper_sync_task_executions_id'), table_name='paper_sync_task_executions')
-    op.drop_index(op.f('ix_paper_sync_task_executions_celery_task_id'), table_name='paper_sync_task_executions')
-    op.drop_table('paper_sync_task_executions')
-    # Paper Sync Tasks
-    op.drop_index(op.f('ix_paper_sync_tasks_deleted_at'), table_name='paper_sync_tasks')
-    op.drop_index(op.f('ix_paper_sync_tasks_id'), table_name='paper_sync_tasks')
-    op.drop_index(op.f('ix_paper_sync_tasks_name'), table_name='paper_sync_tasks')
-    op.drop_table('paper_sync_tasks')
     # Items
     op.drop_index(op.f('ix_items_deleted_at'), table_name='items')
     op.drop_index(op.f('ix_items_id'), table_name='items')

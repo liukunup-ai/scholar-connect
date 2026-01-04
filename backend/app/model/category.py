@@ -12,11 +12,11 @@ if TYPE_CHECKING:
 
 class CategoryBase(SQLModel):
     code: str = Field(max_length=255, nullable=False, unique=True, index=True)
-    name: str | None = Field(default=None, max_length=255)
-    description: str | None = Field(default=None, max_length=1024)
-    # AI Translated Fields
-    name_translated: str | None = Field(default=None, max_length=255)
-    description_translated: str | None = Field(default=None, max_length=1024)
+    name: str | None = None
+    description: str | None = None
+    # LLM Translated Fields
+    name_translated: str | None = None
+    description_translated: str | None = None
 
 
 class CategoryCreate(CategoryBase):
@@ -47,5 +47,5 @@ class CategoryPublic(SQLModel):
 
 
 class CategoriesPublic(SQLModel):
-    categories: list[CategoryPublic]
+    data: list[CategoryPublic]
     count: int

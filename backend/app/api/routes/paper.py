@@ -1,13 +1,14 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from sqlalchemy.orm import selectinload
-from sqlmodel import func, or_, select
+from sqlmodel import func, or_, select, col
 
 from app.api.deps import SessionDep
 from app.model.link import PaperAuthorLink
 from app.model.paper import Paper, PapersPublic
+from app.model.author import Author
 
 router = APIRouter()
 
@@ -18,7 +19,10 @@ def read_papers(
     skip: int = 0,
     limit: int = 100,
     author_id: UUID | None = None,
-    keyword: str | None = None,
+    keyword: list[str] | None = Query(None),
+    title: list[str] | None = Query(None),
+    abstract: list[str] | None = Query(None),
+    author_name: list[str] | None = Query(None),
     start_date: datetime | None = None,
     end_date: datetime | None = None,
 ) -> PapersPublic:
@@ -39,11 +43,32 @@ def read_papers(
         )
 
     if keyword:
-        keyword_filter = or_(
-            Paper.title.contains(keyword), Paper.summary.contains(keyword)
-        )
-        count_statement = count_statement.where(keyword_filter)
-        statement = statement.where(keyword_filter)
+        for k in keyword:
+            keyword_filter = or_(
+                col(Paper.title).icontains(k),
+                col(Paper.summary).icontains(k),
+                Paper.authors.any(col(Author.name).icontains(k))
+            )
+            count_statement = count_statement.where(keyword_filter)
+            statement = statement.where(keyword_filter)
+
+    if title:
+        for t in title:
+            title_filter = col(Paper.title).icontains(t)
+            count_statement = count_statement.where(title_filter)
+            statement = statement.where(title_filter)
+
+    if abstract:
+        for a in abstract:
+            abstract_filter = col(Paper.summary).icontains(a)
+            count_statement = count_statement.where(abstract_filter)
+            statement = statement.where(abstract_filter)
+
+    if author_name:
+        for a in author_name:
+            author_filter = Paper.authors.any(col(Author.name).icontains(a))
+            count_statement = count_statement.where(author_filter)
+            statement = statement.where(author_filter)
 
     if start_date:
         count_statement = count_statement.where(Paper.published >= start_date)

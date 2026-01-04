@@ -26,9 +26,9 @@ def read_categories(
     data_statement = select(Category).offset(skip).limit(limit)
 
     total = session.exec(count_statement).one()
-    categories = session.exec(data_statement).all()
+    data = session.exec(data_statement).all()
 
-    return CategoriesPublic(categories=categories, count=total)
+    return CategoriesPublic(data=data, count=total)
 
 
 @router.get(

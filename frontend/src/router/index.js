@@ -65,6 +65,12 @@ router.beforeEach(async (to, from, next) => {
             const redirectPath = defaultRoute ? undefined : routes.length > 0 ? routes[0].path : '/pages/empty';
 
             router.addRoute({
+                path: '/author/:id',
+                name: 'AuthorProfile',
+                component: () => import('@/views/pages/AuthorProfile.vue')
+            });
+
+            router.addRoute({
                 path: '/',
                 component: AppLayout,
                 children: [

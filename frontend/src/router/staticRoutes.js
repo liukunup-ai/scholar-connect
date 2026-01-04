@@ -30,6 +30,11 @@ export const staticRoutes = [
         component: () => import('@/views/pages/Empty.vue')
     },
     {
+        path: '/pages/search',
+        name: 'search',
+        component: () => import('@/views/pages/AdvancedSearch.vue')
+    },
+    {
         path: '/auth/error',
         name: 'error',
         component: () => import('@/views/pages/auth/Error.vue')

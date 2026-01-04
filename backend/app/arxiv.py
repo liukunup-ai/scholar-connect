@@ -117,6 +117,57 @@ class ArxivClient:
             print(f"An unexpected error occurred: {e}")
             raise
 
+    async def search_async(
+        self,
+        query: str = "",
+        id_list: list[str] = [],
+        start: int = 0,
+        max_results: int = 10,
+        sort_by: SortBy = SortBy.RELEVANCE,
+        sort_order: SortOrder = SortOrder.DESCENDING,
+    ) -> ArxivSearchResponse:
+        """
+        Search arXiv papers asynchronously.
+
+        Args:
+            query: Search query (e.g., "ti:transformer")
+            id_list: List of arXiv IDs to retrieve
+            start: Start index (0-based)
+            max_results: Maximum number of results to return
+            sort_by: Sort by criterion
+            sort_order: Sort order
+
+        Returns:
+            ArxivSearchResponse object containing pagination info and papers
+        """
+        params = {
+            "search_query": query,
+            "id_list": ",".join(id_list),
+            "start": start,
+            "max_results": max_results,
+            "sortBy": sort_by.value,
+            "sortOrder": sort_order.value,
+        }
+
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.timeout, follow_redirects=True
+            ) as client:
+                response = await client.get(self.BASE_URL, params=params)
+                response.raise_for_status()
+                return self._parse_response(response.text)
+        except httpx.RequestError as e:
+            print(f"An error occurred while requesting {e.request.url!r}.")
+            raise
+        except httpx.HTTPStatusError as e:
+            print(
+                f"Error response {e.response.status_code} while requesting {e.request.url!r}."
+            )
+            raise
+        except Exception as e:
+            print(f"An unexpected error occurred: {e}")
+            raise
+
     def _parse_response(self, xml_content: str) -> ArxivSearchResponse:
         root = ET.fromstring(xml_content)
 

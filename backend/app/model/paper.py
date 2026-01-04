@@ -2,7 +2,6 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Text
 from sqlmodel import Field, Relationship, SQLModel
 
 from .author import AuthorPublic

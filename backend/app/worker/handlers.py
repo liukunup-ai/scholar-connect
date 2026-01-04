@@ -1,5 +1,6 @@
 import json
 import logging
+import uuid
 from datetime import datetime, timezone
 
 from celery.exceptions import Ignore
@@ -12,19 +13,45 @@ from celery.signals import (
     task_revoked,
     task_success,
 )
-from sqlmodel import Session, select
+from sqlmodel import Session, delete, select
 
 from app.core.database import engine
 from app.model import (
-    PaperSyncTask,
-    PaperSyncTaskExecution,
-    PaperSyncTaskStatus,
     Task,
     TaskExecution,
     TaskStatus,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def cleanup_old_executions(session: Session, task_id: uuid.UUID, max_records: int):
+    """
+    Cleanup old task executions, keeping only the most recent max_records.
+    """
+    if max_records <= 0:
+        return
+
+    # Get the IDs of executions to delete (those beyond the max_records limit)
+    # We order by started_at desc, so the newest ones come first.
+    # We skip the first max_records, so we get the older ones.
+    statement = (
+        select(TaskExecution.id)
+        .where(TaskExecution.task_id == task_id)
+        .order_by(TaskExecution.started_at.desc())
+        .offset(max_records)
+    )
+
+    executions_to_delete = session.exec(statement).all()
+
+    if executions_to_delete:
+        logger.info(
+            f"Cleaning up {len(executions_to_delete)} old executions for task {task_id}"
+        )
+        delete_statement = delete(TaskExecution).where(
+            TaskExecution.id.in_(executions_to_delete)
+        )
+        session.exec(delete_statement)
 
 
 @task_received.connect
@@ -49,46 +76,13 @@ def task_prerun_handler(task_id=None, task=None, *args, **kwargs):  # noqa: ARG0
     task_args = kwargs.get("args")
     task_kwargs = kwargs.get("kwargs")
 
-    celery_task_args = json.dumps(task_args) if task_args is not None else None
-    celery_task_kwargs = json.dumps(task_kwargs) if task_kwargs is not None else None
+    celery_task_args = json.dumps(task_args, default=str) if task_args is not None else None
+    celery_task_kwargs = (
+        json.dumps(task_kwargs, default=str) if task_kwargs is not None else None
+    )
 
     try:
         with Session(engine) as session:
-            # 1. Check for PaperSyncTask
-            if (
-                task.request
-                and hasattr(task.request, "headers")
-                and task.request.headers
-            ):
-                paper_sync_task_id = task.request.headers.get("__paper_sync_task_id")
-                if paper_sync_task_id:
-                    logger.info(
-                        f"Found __paper_sync_task_id in headers: {paper_sync_task_id}"
-                    )
-                    paper_sync_task = session.get(PaperSyncTask, paper_sync_task_id)
-                    if paper_sync_task:
-                        logger.info(
-                            f"Creating new paper sync task execution record for task: {paper_sync_task.name}"
-                        )
-                        execution = PaperSyncTaskExecution(
-                            paper_sync_task_id=paper_sync_task.id,
-                            task_name=paper_sync_task.name,
-                            celery_task_id=task_id,
-                            celery_task_args=celery_task_args,
-                            celery_task_kwargs=celery_task_kwargs,
-                            status=PaperSyncTaskStatus.RUNNING,
-                            started_at=datetime.now(timezone.utc),
-                            worker=task.request.hostname
-                            if task and task.request
-                            else None,
-                        )
-                        session.add(execution)
-
-                        paper_sync_task.status = PaperSyncTaskStatus.RUNNING
-                        session.add(paper_sync_task)
-                        session.commit()
-                        return
-
             db_task = None
 
             # Try to get task ID from headers (injected by beat schedule)
@@ -133,26 +127,51 @@ def task_prerun_handler(task_id=None, task=None, *args, **kwargs):  # noqa: ARG0
                     session.commit()
                     raise Ignore()
                 else:
-                    logger.info(
-                        f"Creating new task execution record for task: {db_task.name}"
-                    )
-                    execution = TaskExecution(
-                        task_id=db_task.id,
-                        task_name=db_task.name,
-                        celery_task_id=task_id,
-                        celery_task_args=celery_task_args,
-                        celery_task_kwargs=celery_task_kwargs,
-                        status=TaskStatus.RUNNING,
-                        started_at=datetime.now(timezone.utc),
-                        worker=task.request.hostname if task and task.request else None,
-                    )
-                    session.add(execution)
+                    # Check if execution already exists (e.g. from retry)
+                    existing_execution = session.exec(
+                        select(TaskExecution).where(
+                            TaskExecution.celery_task_id == task_id
+                        )
+                    ).first()
+
+                    if existing_execution:
+                        logger.info(
+                            f"Execution record already exists for {task_id}. Updating status."
+                        )
+                        existing_execution.status = TaskStatus.RUNNING
+                        existing_execution.worker = (
+                            task.request.hostname if task and task.request else None
+                        )
+                        session.add(existing_execution)
+                    else:
+                        logger.info(
+                            f"Creating new task execution record for task: {db_task.name}"
+                        )
+                        execution = TaskExecution(
+                            task_id=db_task.id,
+                            task_name=db_task.name,
+                            celery_task_id=task_id,
+                            celery_task_args=celery_task_args,
+                            celery_task_kwargs=celery_task_kwargs,
+                            status=TaskStatus.RUNNING,
+                            started_at=datetime.now(timezone.utc),
+                            worker=task.request.hostname
+                            if task and task.request
+                            else None,
+                        )
+                        session.add(execution)
 
                     # Update Task status
                     db_task.status = TaskStatus.RUNNING
                     db_task.last_run_time = datetime.now(timezone.utc)
                     db_task.celery_task_id = task_id
                     session.add(db_task)
+
+                    # Cleanup old executions
+                    if db_task.max_execution_records is not None:
+                        cleanup_old_executions(
+                            session, db_task.id, db_task.max_execution_records
+                        )
 
                     session.commit()
                     return
@@ -173,41 +192,6 @@ def task_success_handler(sender=None, result=None, **kwargs):  # noqa: ARG001
     logger.info(f"Signal task_success received for task_id: {task_id}")
     try:
         with Session(engine) as session:
-            # Check PaperSyncTaskExecution first
-            statement = select(PaperSyncTaskExecution).where(
-                PaperSyncTaskExecution.celery_task_id == task_id
-            )
-            paper_sync_execution = session.exec(statement).first()
-
-            if paper_sync_execution:
-                logger.info(
-                    f"Updating paper sync execution status to SUCCESS for task_id: {task_id}"
-                )
-                paper_sync_execution.status = PaperSyncTaskStatus.SUCCESS
-                paper_sync_execution.completed_at = datetime.now(timezone.utc)
-                if paper_sync_execution.started_at:
-                    started_at = paper_sync_execution.started_at
-                    if started_at.tzinfo is None:
-                        started_at = started_at.replace(tzinfo=timezone.utc)
-                    completed_at = paper_sync_execution.completed_at
-                    if completed_at.tzinfo is None:
-                        completed_at = completed_at.replace(tzinfo=timezone.utc)
-                    paper_sync_execution.runtime = (
-                        completed_at - started_at
-                    ).total_seconds()
-                paper_sync_execution.result = str(result)
-                session.add(paper_sync_execution)
-
-                paper_sync_task = session.get(
-                    PaperSyncTask, paper_sync_execution.paper_sync_task_id
-                )
-                if paper_sync_task:
-                    paper_sync_task.status = PaperSyncTaskStatus.SUCCESS
-                    # paper_sync_task.finished_at = datetime.now(timezone.utc)
-                    session.add(paper_sync_task)
-                session.commit()
-                return
-
             # Find the execution record
             statement = select(TaskExecution).where(
                 TaskExecution.celery_task_id == task_id
@@ -270,42 +254,6 @@ def task_failure_handler(
     )
     try:
         with Session(engine) as session:
-            # Check PaperSyncTaskExecution first
-            statement = select(PaperSyncTaskExecution).where(
-                PaperSyncTaskExecution.celery_task_id == task_id
-            )
-            paper_sync_execution = session.exec(statement).first()
-
-            if paper_sync_execution:
-                logger.info(
-                    f"Updating paper sync execution status to FAILED for task_id: {task_id}"
-                )
-                paper_sync_execution.status = PaperSyncTaskStatus.FAILED
-                paper_sync_execution.completed_at = datetime.now(timezone.utc)
-                if paper_sync_execution.started_at:
-                    started_at = paper_sync_execution.started_at
-                    if started_at.tzinfo is None:
-                        started_at = started_at.replace(tzinfo=timezone.utc)
-                    completed_at = paper_sync_execution.completed_at
-                    if completed_at.tzinfo is None:
-                        completed_at = completed_at.replace(tzinfo=timezone.utc)
-                    paper_sync_execution.runtime = (
-                        completed_at - started_at
-                    ).total_seconds()
-                paper_sync_execution.result = str(exception)
-                paper_sync_execution.traceback = str(traceback)
-                session.add(paper_sync_execution)
-
-                paper_sync_task = session.get(
-                    PaperSyncTask, paper_sync_execution.paper_sync_task_id
-                )
-                if paper_sync_task:
-                    paper_sync_task.status = PaperSyncTaskStatus.FAILED
-                    # paper_sync_task.finished_at = datetime.now(timezone.utc)
-                    session.add(paper_sync_task)
-                session.commit()
-                return
-
             # Find the execution record
             statement = select(TaskExecution).where(
                 TaskExecution.celery_task_id == task_id

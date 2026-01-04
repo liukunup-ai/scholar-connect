@@ -1,11 +1,9 @@
 <script setup>
-import { CategoryService, PaperSyncTaskService } from '@/client';
+import { CategoryService, PaperTaskService, TaskService } from '@/client';
 import { FilterMatchMode } from '@primevue/core/api';
-import * as cronstruePkg from 'cronstrue/i18n';
 import { useToast } from 'primevue/usetoast';
 import { computed, onMounted, ref } from 'vue';
 
-const cronstrue = cronstruePkg.default || cronstruePkg;
 const toast = useToast();
 const dt = ref();
 const tasks = ref(null);
@@ -25,13 +23,6 @@ const loadingExecutions = ref(false);
 const currentTask = ref(null);
 
 const timeRangeDates = ref();
-const crontabParts = ref({
-    minute: '*',
-    hour: '*',
-    dayOfMonth: '*',
-    month: '*',
-    dayOfWeek: '*'
-});
 
 const taskStatuses = [
     { label: 'Pending', value: 'pending', severity: 'info' },
@@ -41,20 +32,18 @@ const taskStatuses = [
     { label: 'Disabled', value: 'disabled', severity: 'secondary' }
 ];
 
-const crontabDescription = computed(() => {
-    const { minute, hour, dayOfMonth, month, dayOfWeek } = crontabParts.value;
-    const cronExpression = `${minute} ${hour} ${dayOfMonth} ${month} ${dayOfWeek}`;
-    try {
-        return cronstrue.toString(cronExpression, { locale: 'zh_CN' });
-    } catch (e) {
-        return '无效的 Crontab 表达式';
-    }
-});
-
 const getCategoryLabel = (code) => {
     if (!code) return '-';
     const category = categories.value.find((c) => c.code === code);
     return category ? `${category.code} - ${category.name_translated || category.name}` : code;
+};
+
+const getCategoryTooltip = (code) => {
+    if (!code) return null;
+    const category = categories.value.find((c) => c.code === code);
+    if (!category) return null;
+    const name = category.name_translated || category.name;
+    return name;
 };
 
 onMounted(() => {
@@ -65,7 +54,7 @@ onMounted(() => {
 const loadCategories = async () => {
     try {
         const data = await CategoryService.readCategories({ limit: 1000 });
-        categories.value = data.categories;
+        categories.value = data.data;
     } catch (error) {
         console.error(error);
         toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to load categories', life: 3000 });
@@ -75,7 +64,7 @@ const loadCategories = async () => {
 const loadTasks = async () => {
     loading.value = true;
     try {
-        const data = await PaperSyncTaskService.readPaperSyncTasks();
+        const data = await PaperTaskService.readPaperTasks();
         tasks.value = data.data;
     } catch (error) {
         console.error(error);
@@ -87,17 +76,10 @@ const loadTasks = async () => {
 
 const openNew = () => {
     task.value = {
-        is_enabled: true,
+        enabled: true,
         status: 'pending'
     };
     timeRangeDates.value = null;
-    crontabParts.value = {
-        minute: '*',
-        hour: '*',
-        dayOfMonth: '*',
-        month: '*',
-        dayOfWeek: '*'
-    };
     submitted.value = false;
     taskDialog.value = true;
 };
@@ -110,29 +92,31 @@ const hideDialog = () => {
 const saveTask = async () => {
     submitted.value = true;
 
-    // Construct cron expression
-    const { minute, hour, dayOfMonth, month, dayOfWeek } = crontabParts.value;
-    task.value.crontab = `${minute} ${hour} ${dayOfMonth} ${month} ${dayOfWeek}`;
-
     // Construct time range
     if (timeRangeDates.value && timeRangeDates.value[0] && timeRangeDates.value[1]) {
-        task.value.begin_date = timeRangeDates.value[0].toISOString();
-        task.value.end_date = timeRangeDates.value[1].toISOString();
+        const formatDate = (date) => {
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+            return d.toISOString();
+        };
+        task.value.begin_date = formatDate(timeRangeDates.value[0]);
+        task.value.end_date = formatDate(timeRangeDates.value[1]);
     } else {
         task.value.begin_date = null;
         task.value.end_date = null;
     }
 
-    if (task.value.name && task.value.name.trim() && task.value.crontab) {
+    if (task.value.name && task.value.name.trim()) {
         try {
             if (task.value.id) {
-                await PaperSyncTaskService.updatePaperSyncTask({
+                await PaperTaskService.updatePaperTask({
                     id: task.value.id,
                     requestBody: task.value
                 });
                 toast.add({ severity: 'success', summary: 'Successful', detail: 'Task Updated', life: 3000 });
             } else {
-                await PaperSyncTaskService.createPaperSyncTask({
+                await PaperTaskService.createPaperTask({
                     requestBody: task.value
                 });
                 toast.add({ severity: 'success', summary: 'Successful', detail: 'Task Created', life: 3000 });
@@ -152,23 +136,13 @@ const editTask = (editTask) => {
     
     // Parse time range
     if (task.value.begin_date && task.value.end_date) {
-        timeRangeDates.value = [new Date(task.value.begin_date), new Date(task.value.end_date)];
+        const getLocalDate = (dateStr) => {
+            const d = new Date(dateStr);
+            return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+        };
+        timeRangeDates.value = [getLocalDate(task.value.begin_date), getLocalDate(task.value.end_date)];
     } else {
         timeRangeDates.value = null;
-    }
-
-    // Parse cron expression
-    if (task.value.crontab) {
-        const parts = task.value.crontab.split(' ');
-        if (parts.length >= 5) {
-            crontabParts.value = {
-                minute: parts[0],
-                hour: parts[1],
-                dayOfMonth: parts[2],
-                month: parts[3],
-                dayOfWeek: parts[4]
-            };
-        }
     }
 
     taskDialog.value = true;
@@ -194,7 +168,7 @@ const confirmDeleteTask = (editTask) => {
 
 const deleteTask = async () => {
     try {
-        await PaperSyncTaskService.deletePaperSyncTask({ id: task.value.id });
+        await PaperTaskService.deletePaperTask({ id: task.value.id });
         deleteTaskDialog.value = false;
         task.value = {};
         toast.add({ severity: 'success', summary: 'Successful', detail: 'Task Deleted', life: 3000 });
@@ -215,23 +189,67 @@ const getStatusSeverity = (status) => {
     return s ? s.severity : 'info';
 };
 
-const openHistory = async (task) => {
+const viewExecutions = async (task) => {
     currentTask.value = task;
     historyDialog.value = true;
-    await loadExecutions(task.id);
+    if (task.task_id) {
+        await loadExecutions(task.task_id);
+    } else {
+        executions.value = [];
+    }
 };
 
 const loadExecutions = async (taskId) => {
     loadingExecutions.value = true;
     try {
-        const data = await PaperSyncTaskService.readPaperSyncTaskExecutions({ id: taskId });
-        executions.value = data.data;
+        const data = await TaskService.getTaskExecutions({ taskId: taskId });
+        executions.value = data.executions;
     } catch (error) {
         console.error(error);
         toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to load executions', life: 3000 });
     } finally {
         loadingExecutions.value = false;
     }
+};
+
+const executeTask = async (paperTask) => {
+    if (!paperTask.task_id) {
+        toast.add({ severity: 'warn', summary: 'Warning', detail: 'No associated task found', life: 3000 });
+        return;
+    }
+    try {
+        await TaskService.triggerTask({ taskId: paperTask.task_id });
+        toast.add({ severity: 'success', summary: 'Successful', detail: 'Task execution triggered', life: 3000 });
+        loadTasks();
+    } catch (error) {
+        console.error(error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to trigger task', life: 3000 });
+    }
+};
+
+const toggleTaskStatus = async (paperTask) => {
+    try {
+        await PaperTaskService.updatePaperTask({
+            id: paperTask.id,
+            requestBody: {
+                enabled: !paperTask.enabled
+            }
+        });
+        toast.add({ severity: 'success', summary: 'Successful', detail: `Task ${!paperTask.enabled ? 'Enabled' : 'Disabled'}`, life: 3000 });
+        loadTasks();
+    } catch (error) {
+        console.error(error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to update task status', life: 3000 });
+    }
+};
+
+const formatDateDisplay = (dateStr) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}/${month}/${day}`;
 };
 </script>
 
@@ -263,7 +281,7 @@ const loadExecutions = async (taskId) => {
             >
                 <template #header>
                     <div class="flex flex-wrap gap-2 items-center justify-between">
-                        <h4 class="m-0">Manage Paper Sync Tasks</h4>
+                        <h4 class="m-0">Manage Paper Tasks</h4>
                         <IconField>
                             <InputIcon>
                                 <i class="pi pi-search" />
@@ -272,37 +290,52 @@ const loadExecutions = async (taskId) => {
                         </IconField>
                     </div>
                 </template>
-                <template #empty>No paper sync tasks found.</template>
+                <template #empty>No paper tasks found.</template>
 
-                <Column field="name" header="Name" sortable style="min-width: 10rem"></Column>
-                <Column field="subject_category" header="Subject Category" sortable style="min-width: 8rem">
+                <Column field="name" header="Name" sortable style="min-width: 12rem"></Column>
+                <Column field="subject_category" header="Subject Category" sortable style="min-width: 12rem">
                     <template #body="slotProps">
-                        {{ slotProps.data.subject_category || '-' }}
+                        <Tag
+                            v-if="slotProps.data.subject_category"
+                            :value="slotProps.data.subject_category"
+                            severity="info"
+                            v-tooltip.top="getCategoryTooltip(slotProps.data.subject_category)"
+                        />
+                        <span v-else>-</span>
                     </template>
                 </Column>
-                <Column field="all" header="Keywords" sortable style="min-width: 10rem"></Column>
-                <Column header="Time Range" sortable style="min-width: 8rem">
+                <Column field="all" header="Keywords" sortable style="min-width: 12rem"></Column>
+                <Column header="Time Range" sortable style="min-width: 14rem">
                     <template #body="slotProps">
                         <span v-if="slotProps.data.begin_date && slotProps.data.end_date">
-                            {{ new Date(slotProps.data.begin_date).toLocaleDateString() }} - {{ new Date(slotProps.data.end_date).toLocaleDateString() }}
+                            {{ formatDateDisplay(slotProps.data.begin_date) }} - {{ formatDateDisplay(slotProps.data.end_date) }}
                         </span>
                         <span v-else>-</span>
                     </template>
                 </Column>
-                <Column field="crontab" header="Crontab" sortable style="min-width: 8rem"></Column>
-                <Column field="status" header="Status" sortable style="min-width: 8rem">
+                <Column field="enabled" header="Enabled" sortable style="min-width: 6rem">
+                    <template #body="slotProps">
+                        <Tag :value="slotProps.data.enabled ? 'Yes' : 'No'" :severity="slotProps.data.enabled ? 'success' : 'danger'" />
+                    </template>
+                </Column>
+                <Column field="status" header="Status" sortable style="min-width: 6rem">
                     <template #body="slotProps">
                         <Tag :severity="getStatusSeverity(slotProps.data.status)" :value="getStatusLabel(slotProps.data.status)" />
                     </template>
                 </Column>
-                <Column field="is_enabled" header="Enabled" sortable style="min-width: 6rem">
+                <Column :exportable="false" style="min-width: 20rem">
                     <template #body="slotProps">
-                        <i class="pi" :class="{'pi-check-circle text-green-500': slotProps.data.is_enabled, 'pi-times-circle text-red-500': !slotProps.data.is_enabled}"></i>
-                    </template>
-                </Column>
-                <Column :exportable="false" style="min-width: 12rem">
-                    <template #body="slotProps">
-                        <Button icon="pi pi-history" outlined rounded class="mr-2" @click="openHistory(slotProps.data)" v-tooltip="'History'" />
+                        <Button icon="pi pi-history" outlined rounded class="mr-2" @click="viewExecutions(slotProps.data)" v-tooltip="'View Executions'" severity="secondary" />
+                        <Button icon="pi pi-play" outlined rounded class="mr-2" @click="executeTask(slotProps.data)" v-tooltip="'Execute'" :disabled="!slotProps.data.enabled" />
+                        <Button
+                            :icon="slotProps.data.enabled ? 'pi pi-pause' : 'pi pi-play-circle'"
+                            outlined
+                            rounded
+                            class="mr-2"
+                            @click="toggleTaskStatus(slotProps.data)"
+                            :severity="slotProps.data.enabled ? 'warning' : 'success'"
+                            v-tooltip="slotProps.data.enabled ? 'Disable' : 'Enable'"
+                        />
                         <Button icon="pi pi-pencil" outlined rounded class="mr-2" @click="editTask(slotProps.data)" />
                         <Button icon="pi pi-trash" outlined rounded severity="danger" @click="confirmDeleteTask(slotProps.data)" />
                     </template>
@@ -355,29 +388,9 @@ const loadExecutions = async (taskId) => {
                         </div>
                     </div>
                 </div>
-                <div>
-                    <label class="block font-bold mb-3">Crontab *</label>
-                    <div class="border p-4 rounded">
-                        <div class="grid grid-cols-5 gap-2 text-xs mb-2">
-                            <span class="text-center font-semibold">Minute</span>
-                            <span class="text-center font-semibold">Hour</span>
-                            <span class="text-center font-semibold">Day</span>
-                            <span class="text-center font-semibold">Month</span>
-                            <span class="text-center font-semibold">Week</span>
-                        </div>
-                        <div class="grid grid-cols-5 gap-2">
-                            <InputText v-model="crontabParts.minute" placeholder="*" class="text-center" />
-                            <InputText v-model="crontabParts.hour" placeholder="*" class="text-center" />
-                            <InputText v-model="crontabParts.dayOfMonth" placeholder="*" class="text-center" />
-                            <InputText v-model="crontabParts.month" placeholder="*" class="text-center" />
-                            <InputText v-model="crontabParts.dayOfWeek" placeholder="*" class="text-center" />
-                        </div>
-                        <div class="mt-2 p-2 bg-gray-50 rounded text-sm text-gray-700"><span class="font-semibold">Description:</span> {{ crontabDescription }}</div>
-                    </div>
-                </div>
                 <div class="flex items-center gap-2">
-                    <Checkbox v-model="task.is_enabled" :binary="true" inputId="is_enabled" />
-                    <label for="is_enabled">Enable this task</label>
+                    <Checkbox v-model="task.enabled" :binary="true" inputId="enabled" />
+                    <label for="enabled">Enable this task</label>
                 </div>
             </div>
 

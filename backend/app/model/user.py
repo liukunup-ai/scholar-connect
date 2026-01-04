@@ -13,8 +13,9 @@ if TYPE_CHECKING:
     from .application import Application
     from .group import Group
     from .item import Item
+    from .llm_provider import LLMProvider
     from .menu import Menu
-    from .paper_sync_task import PaperSyncTask
+    from .paper_task import PaperTask
     from .task import Task
 
 
@@ -82,11 +83,14 @@ class User(UserBase, BaseDataModel, table=True):
     # Item
     items: list["Item"] = Relationship(back_populates="owner")
 
+    # LLMProvider
+    llm_providers: list["LLMProvider"] = Relationship(back_populates="owner")
+
     # Task
     tasks: list["Task"] = Relationship(back_populates="owner")
 
-    # PaperSyncTask
-    paper_sync_tasks: list["PaperSyncTask"] = Relationship(back_populates="owner")
+    # PaperTask
+    paper_tasks: list["PaperTask"] = Relationship(back_populates="owner")
 
     # Group
     groups: list["Group"] = Relationship(back_populates="owner")

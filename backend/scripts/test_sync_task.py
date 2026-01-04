@@ -5,12 +5,12 @@ from datetime import datetime
 # Add backend directory to path
 sys.path.append(".")
 
+from app.model.paper_sync_task import PaperSyncTask, PaperSyncTaskStatus
 from sqlmodel import Session, select
 
 from app.core.database import engine
 from app.model.author import Author
 from app.model.paper import Paper
-from app.model.paper_sync_task import PaperSyncTask, PaperSyncTaskStatus
 from app.model.user import User
 from app.worker.tasks import fetch_arxiv_papers
 

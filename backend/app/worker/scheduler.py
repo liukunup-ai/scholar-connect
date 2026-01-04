@@ -7,67 +7,9 @@ from celery.schedules import crontab, schedule
 from sqlmodel import Session, select
 
 from app.core.database import engine
-from app.model.paper_sync_task import PaperSyncTask, PaperSyncTaskStatus
 from app.model.task import PeriodicScheduleType, Task, TaskType
 
 logger = logging.getLogger(__name__)
-
-
-class PaperSyncTaskScheduleEntry(ScheduleEntry):
-    def __init__(self, db_task: PaperSyncTask, app=None):
-        self.db_task = db_task
-
-        # Parse cron expression "minute hour day month week"
-        parts = db_task.crontab.split()
-        if len(parts) != 5:
-            parts = ["*", "*", "*", "*", "*"]
-
-        schedule_obj = crontab(
-            minute=parts[0],
-            hour=parts[1],
-            day_of_month=parts[2],
-            month_of_year=parts[3],
-            day_of_week=parts[4],
-        )
-
-        # Parse start_date and end_date
-        begin_date = None
-        end_date = None
-        if db_task.begin_date:
-            begin_date = db_task.begin_date.strftime("%Y%m%d")
-        if db_task.end_date:
-            end_date = db_task.end_date.strftime("%Y%m%d")
-
-        kwargs = {
-            "begin_date": begin_date,
-            "end_date": end_date,
-            "title": db_task.title,
-            "author": db_task.author,
-            "abstract": db_task.abstract,
-            "subject_category": db_task.subject_category,
-            "comment": db_task.comment,
-            "journal_reference": db_task.journal_reference,
-            "report_number": db_task.report_number,
-            "all": db_task.all,
-        }
-
-        super().__init__(
-            name=f"paper_sync_task_{db_task.id}",
-            task="fetch_arxiv_papers",
-            last_run_at=None,
-            total_run_count=0,
-            schedule=schedule_obj,
-            args=[],
-            kwargs=kwargs,
-            options={"headers": {"__paper_sync_task_id": str(db_task.id)}},
-            app=app,
-        )
-
-    def _default_now(self):
-        return self.app.now()
-
-    def __next__(self):
-        return self.__class__(self.db_task, app=self.app)
 
 
 class DatabaseScheduleEntry(ScheduleEntry):
@@ -154,6 +96,12 @@ class DatabaseScheduler(Scheduler):
         self.install_default_entries(self.schedule)
         self.update_from_dict(self.app.conf.beat_schedule)
 
+    def _maybe_entry(self, name, entry):
+        if isinstance(entry, ScheduleEntry):
+            entry.app = self.app
+            return entry
+        return ScheduleEntry(**dict(entry, name=name, app=self.app))
+
     @property
     def schedule(self):
         now = datetime.now(timezone.utc)
@@ -182,24 +130,15 @@ class DatabaseScheduler(Scheduler):
                     except Exception as e:
                         logger.error(f"Error loading task {task.name}: {e}")
 
-                # Sync PaperSyncTasks
-                statement = select(PaperSyncTask).where(
-                    PaperSyncTask.is_enabled == True,
-                    PaperSyncTask.status != PaperSyncTaskStatus.DISABLED,
-                )
-                paper_sync_tasks = session.exec(statement).all()
-                logger.info(f"Found {len(paper_sync_tasks)} enabled paper sync tasks")
-
-                for task in paper_sync_tasks:
-                    try:
-                        entry = PaperSyncTaskScheduleEntry(task, app=self.app)
-                        if entry.schedule:
-                            new_schedule[entry.name] = entry
-                            logger.info(f"Added paper sync task: {entry.name}")
-                    except Exception as e:
-                        logger.error(f"Error loading paper sync task {task.name}: {e}")
-
         except Exception as e:
             logger.error(f"Error syncing schedule from database: {e}")
+
+        # Merge static schedule from celery config
+        if self.app.conf.beat_schedule:
+            for name, entry in self.app.conf.beat_schedule.items():
+                try:
+                    new_schedule[name] = self._maybe_entry(name, entry)
+                except Exception as e:
+                    logger.error(f"Error loading static task {name}: {e}")
 
         self._schedule = new_schedule

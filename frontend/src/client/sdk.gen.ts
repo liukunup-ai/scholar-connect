@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { ApiReadApisResponse, ApiCreateApiData, ApiCreateApiResponse, ApiReadApiData, ApiReadApiResponse, ApiUpdateApiData, ApiUpdateApiResponse, ApiDeleteApiData, ApiDeleteApiResponse, ApiReadApiPoliciesData, ApiReadApiPoliciesResponse, ApplicationReadApplicationsData, ApplicationReadApplicationsResponse, ApplicationCreateApplicationData, ApplicationCreateApplicationResponse, ApplicationReadApplicationData, ApplicationReadApplicationResponse, ApplicationUpdateApplicationData, ApplicationUpdateApplicationResponse, ApplicationDeleteApplicationData, ApplicationDeleteApplicationResponse, AuthorReadAuthorsData, AuthorReadAuthorsResponse, AuthorCreateAuthorData, AuthorCreateAuthorResponse, AuthorReadAuthorData, AuthorReadAuthorResponse, AuthorUpdateAuthorData, AuthorUpdateAuthorResponse, AuthorDeleteAuthorData, AuthorDeleteAuthorResponse, CategoryReadCategoriesData, CategoryReadCategoriesResponse, CategoryCreateCategoryData, CategoryCreateCategoryResponse, CategoryReadCategoryData, CategoryReadCategoryResponse, CategoryUpdateCategoryData, CategoryUpdateCategoryResponse, CategoryDeleteCategoryData, CategoryDeleteCategoryResponse, CeleryGetWorkersResponse, CeleryGetActiveTasksResponse, CeleryGetScheduledTasksResponse, CeleryGetReservedTasksResponse, CeleryGetTaskStatusData, CeleryGetTaskStatusResponse, CeleryRevokeTaskData, CeleryRevokeTaskResponse, CeleryGetCeleryStatsResponse, CeleryGetRegisteredTasksResponse, GroupReadGroupsData, GroupReadGroupsResponse, GroupCreateGroupData, GroupCreateGroupResponse, GroupReadGroupData, GroupReadGroupResponse, GroupUpdateGroupData, GroupUpdateGroupResponse, GroupDeleteGroupData, GroupDeleteGroupResponse, ItemReadItemsData, ItemReadItemsResponse, ItemCreateItemData, ItemCreateItemResponse, ItemReadItemData, ItemReadItemResponse, ItemUpdateItemData, ItemUpdateItemResponse, ItemDeleteItemData, ItemDeleteItemResponse, LoginGetLoginConfigResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginRefreshTokenData, LoginRefreshTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, LoginRegisterData, LoginRegisterResponse, LoginLoginOidcResponse, LoginLoginOidcCallbackData, LoginLoginOidcCallbackResponse, LoginLogoutOidcResponse, MenuReadMenusResponse, MenuCreateMenuData, MenuCreateMenuResponse, MenuReadMenuData, MenuReadMenuResponse, MenuUpdateMenuData, MenuUpdateMenuResponse, MenuDeleteMenuData, MenuDeleteMenuResponse, MenuReadMenuPoliciesData, MenuReadMenuPoliciesResponse, OpenApiOpenapiDemoResponse, PapersReadPapersData, PapersReadPapersResponse, PaperSyncTaskReadPaperSyncTasksData, PaperSyncTaskReadPaperSyncTasksResponse, PaperSyncTaskCreatePaperSyncTaskData, PaperSyncTaskCreatePaperSyncTaskResponse, PaperSyncTaskReadPaperSyncTaskData, PaperSyncTaskReadPaperSyncTaskResponse, PaperSyncTaskUpdatePaperSyncTaskData, PaperSyncTaskUpdatePaperSyncTaskResponse, PaperSyncTaskDeletePaperSyncTaskData, PaperSyncTaskDeletePaperSyncTaskResponse, PaperSyncTaskReadPaperSyncTaskExecutionsData, PaperSyncTaskReadPaperSyncTaskExecutionsResponse, PaperSyncTaskExecutionReadPaperSyncTaskExecutionsData, PaperSyncTaskExecutionReadPaperSyncTaskExecutionsResponse, PaperSyncTaskExecutionReadPaperSyncTaskExecutionData, PaperSyncTaskExecutionReadPaperSyncTaskExecutionResponse, PaperSyncTaskExecutionDeletePaperSyncTaskExecutionData, PaperSyncTaskExecutionDeletePaperSyncTaskExecutionResponse, PolicyReadPoliciesResponse, PolicyAddPolicyData, PolicyAddPolicyResponse, PolicyRemovePolicyData, PolicyRemovePolicyResponse, PrivateCreateUserData, PrivateCreateUserResponse, RoleReadRolesData, RoleReadRolesResponse, RoleCreateRoleData, RoleCreateRoleResponse, RoleReadRoleData, RoleReadRoleResponse, RoleUpdateRoleData, RoleUpdateRoleResponse, RoleDeleteRoleData, RoleDeleteRoleResponse, SettingsGetSettingsResponse, SettingsUpdateSettingsData, SettingsUpdateSettingsResponse, TaskReadTasksData, TaskReadTasksResponse, TaskCreateTaskData, TaskCreateTaskResponse, TaskGetRegisteredTasksResponse, TaskReadTaskData, TaskReadTaskResponse, TaskUpdateTaskData, TaskUpdateTaskResponse, TaskDeleteTaskData, TaskDeleteTaskResponse, TaskTriggerTaskData, TaskTriggerTaskResponse, TaskEnableTaskData, TaskEnableTaskResponse, TaskDisableTaskData, TaskDisableTaskResponse, TaskGetAllTaskExecutionsData, TaskGetAllTaskExecutionsResponse, TaskGetExecutionData, TaskGetExecutionResponse, TaskDeleteExecutionData, TaskDeleteExecutionResponse, TaskGetTaskExecutionStatusData, TaskGetTaskExecutionStatusResponse, TaskGetTaskExecutionsData, TaskGetTaskExecutionsResponse, UserReadUsersData, UserReadUsersResponse, UserCreateUserData, UserCreateUserResponse, UserReadUserMeResponse, UserDeleteUserMeResponse, UserUpdateUserMeData, UserUpdateUserMeResponse, UserUpdatePasswordMeData, UserUpdatePasswordMeResponse, UserRegisterUserData, UserRegisterUserResponse, UserReadUserByIdData, UserReadUserByIdResponse, UserUpdateUserData, UserUpdateUserResponse, UserDeleteUserData, UserDeleteUserResponse, UserForceLogoutData, UserForceLogoutResponse, UserReadUserMenuResponse, UserUploadAvatarData, UserUploadAvatarResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { ApiReadApisResponse, ApiCreateApiData, ApiCreateApiResponse, ApiReadApiData, ApiReadApiResponse, ApiUpdateApiData, ApiUpdateApiResponse, ApiDeleteApiData, ApiDeleteApiResponse, ApiReadApiPoliciesData, ApiReadApiPoliciesResponse, ApplicationReadApplicationsData, ApplicationReadApplicationsResponse, ApplicationCreateApplicationData, ApplicationCreateApplicationResponse, ApplicationReadApplicationData, ApplicationReadApplicationResponse, ApplicationUpdateApplicationData, ApplicationUpdateApplicationResponse, ApplicationDeleteApplicationData, ApplicationDeleteApplicationResponse, AuthorReadAuthorsData, AuthorReadAuthorsResponse, AuthorCreateAuthorData, AuthorCreateAuthorResponse, AuthorReadAuthorData, AuthorReadAuthorResponse, AuthorUpdateAuthorData, AuthorUpdateAuthorResponse, AuthorDeleteAuthorData, AuthorDeleteAuthorResponse, CategoryReadCategoriesData, CategoryReadCategoriesResponse, CategoryCreateCategoryData, CategoryCreateCategoryResponse, CategoryReadCategoryData, CategoryReadCategoryResponse, CategoryUpdateCategoryData, CategoryUpdateCategoryResponse, CategoryDeleteCategoryData, CategoryDeleteCategoryResponse, CeleryGetWorkersResponse, CeleryGetActiveTasksResponse, CeleryGetScheduledTasksResponse, CeleryGetReservedTasksResponse, CeleryGetTaskStatusData, CeleryGetTaskStatusResponse, CeleryRevokeTaskData, CeleryRevokeTaskResponse, CeleryGetCeleryStatsResponse, CeleryGetRegisteredTasksResponse, DashboardGetDashboardStatsResponse, DashboardGetCategoryDistributionResponse, DashboardGetPaperGrowthResponse, GroupReadGroupsData, GroupReadGroupsResponse, GroupCreateGroupData, GroupCreateGroupResponse, GroupReadGroupData, GroupReadGroupResponse, GroupUpdateGroupData, GroupUpdateGroupResponse, GroupDeleteGroupData, GroupDeleteGroupResponse, ItemReadItemsData, ItemReadItemsResponse, ItemCreateItemData, ItemCreateItemResponse, ItemReadItemData, ItemReadItemResponse, ItemUpdateItemData, ItemUpdateItemResponse, ItemDeleteItemData, ItemDeleteItemResponse, LlmProviderReadLlmProvidersData, LlmProviderReadLlmProvidersResponse, LlmProviderCreateLlmProviderData, LlmProviderCreateLlmProviderResponse, LlmProviderUpdateLlmProviderData, LlmProviderUpdateLlmProviderResponse, LlmProviderReadLlmProviderData, LlmProviderReadLlmProviderResponse, LlmProviderDeleteLlmProviderData, LlmProviderDeleteLlmProviderResponse, LoginGetLoginConfigResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginRefreshTokenData, LoginRefreshTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, LoginRegisterData, LoginRegisterResponse, LoginLoginOidcResponse, LoginLoginOidcCallbackData, LoginLoginOidcCallbackResponse, LoginLogoutOidcResponse, MenuReadMenusResponse, MenuCreateMenuData, MenuCreateMenuResponse, MenuReadMenuData, MenuReadMenuResponse, MenuUpdateMenuData, MenuUpdateMenuResponse, MenuDeleteMenuData, MenuDeleteMenuResponse, MenuReadMenuPoliciesData, MenuReadMenuPoliciesResponse, OpenApiOpenapiDemoResponse, PapersReadPapersData, PapersReadPapersResponse, PaperTaskReadPaperTasksData, PaperTaskReadPaperTasksResponse, PaperTaskCreatePaperTaskData, PaperTaskCreatePaperTaskResponse, PaperTaskReadPaperTaskData, PaperTaskReadPaperTaskResponse, PaperTaskUpdatePaperTaskData, PaperTaskUpdatePaperTaskResponse, PaperTaskDeletePaperTaskData, PaperTaskDeletePaperTaskResponse, PolicyReadPoliciesResponse, PolicyAddPolicyData, PolicyAddPolicyResponse, PolicyRemovePolicyData, PolicyRemovePolicyResponse, PrivateCreateUserData, PrivateCreateUserResponse, RoleReadRolesData, RoleReadRolesResponse, RoleCreateRoleData, RoleCreateRoleResponse, RoleReadRoleData, RoleReadRoleResponse, RoleUpdateRoleData, RoleUpdateRoleResponse, RoleDeleteRoleData, RoleDeleteRoleResponse, SettingsGetSettingsResponse, SettingsUpdateSettingsData, SettingsUpdateSettingsResponse, TaskReadTasksData, TaskReadTasksResponse, TaskCreateTaskData, TaskCreateTaskResponse, TaskGetRegisteredTasksResponse, TaskReadTaskData, TaskReadTaskResponse, TaskUpdateTaskData, TaskUpdateTaskResponse, TaskDeleteTaskData, TaskDeleteTaskResponse, TaskTriggerTaskData, TaskTriggerTaskResponse, TaskEnableTaskData, TaskEnableTaskResponse, TaskDisableTaskData, TaskDisableTaskResponse, TaskGetAllTaskExecutionsData, TaskGetAllTaskExecutionsResponse, TaskGetExecutionData, TaskGetExecutionResponse, TaskDeleteExecutionData, TaskDeleteExecutionResponse, TaskGetTaskExecutionStatusData, TaskGetTaskExecutionStatusResponse, TaskGetTaskExecutionsData, TaskGetTaskExecutionsResponse, UserReadUsersData, UserReadUsersResponse, UserCreateUserData, UserCreateUserResponse, UserReadUserMeResponse, UserDeleteUserMeResponse, UserUpdateUserMeData, UserUpdateUserMeResponse, UserUpdatePasswordMeData, UserUpdatePasswordMeResponse, UserRegisterUserData, UserRegisterUserResponse, UserReadUserByIdData, UserReadUserByIdResponse, UserUpdateUserData, UserUpdateUserResponse, UserDeleteUserData, UserDeleteUserResponse, UserForceLogoutData, UserForceLogoutResponse, UserReadUserMenuResponse, UserUploadAvatarData, UserUploadAvatarResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class ApiService {
     /**
@@ -582,6 +582,47 @@ export class CeleryService {
     }
 }
 
+export class DashboardService {
+    /**
+     * Get Dashboard Stats
+     * Get dashboard statistics.
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static getDashboardStats(): CancelablePromise<DashboardGetDashboardStatsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/dashboard/stats'
+        });
+    }
+    
+    /**
+     * Get Category Distribution
+     * Get category distribution by prefix.
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static getCategoryDistribution(): CancelablePromise<DashboardGetCategoryDistributionResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/dashboard/category-distribution'
+        });
+    }
+    
+    /**
+     * Get Paper Growth
+     * Get paper growth over time (monthly).
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static getPaperGrowth(): CancelablePromise<DashboardGetPaperGrowthResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/dashboard/paper-growth'
+        });
+    }
+}
+
 export class GroupService {
     /**
      * Retrieve groups
@@ -796,6 +837,117 @@ export class ItemService {
             url: '/api/v1/items/{item_id}',
             path: {
                 item_id: data.itemId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class LlmProviderService {
+    /**
+     * Retrieve LLM providers
+     * Retrieve LLM providers.
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @returns LLMProvidersPublic Successful Response
+     * @throws ApiError
+     */
+    public static readLlmProviders(data: LlmProviderReadLlmProvidersData = {}): CancelablePromise<LlmProviderReadLlmProvidersResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/llm-providers/',
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Create LLM provider
+     * Create new LLM provider.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns LLMProviderPublic Successful Response
+     * @throws ApiError
+     */
+    public static createLlmProvider(data: LlmProviderCreateLlmProviderData): CancelablePromise<LlmProviderCreateLlmProviderResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/llm-providers/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update LLM provider
+     * Update an LLM provider.
+     * @param data The data for the request.
+     * @param data.providerId
+     * @param data.requestBody
+     * @returns LLMProviderPublic Successful Response
+     * @throws ApiError
+     */
+    public static updateLlmProvider(data: LlmProviderUpdateLlmProviderData): CancelablePromise<LlmProviderUpdateLlmProviderResponse> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/llm-providers/{provider_id}',
+            path: {
+                provider_id: data.providerId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Get LLM provider by ID
+     * Get LLM provider by ID.
+     * @param data The data for the request.
+     * @param data.providerId
+     * @returns LLMProviderPublic Successful Response
+     * @throws ApiError
+     */
+    public static readLlmProvider(data: LlmProviderReadLlmProviderData): CancelablePromise<LlmProviderReadLlmProviderResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/llm-providers/{provider_id}',
+            path: {
+                provider_id: data.providerId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete LLM provider
+     * Delete an LLM provider.
+     * @param data The data for the request.
+     * @param data.providerId
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static deleteLlmProvider(data: LlmProviderDeleteLlmProviderData): CancelablePromise<LlmProviderDeleteLlmProviderResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/llm-providers/{provider_id}',
+            path: {
+                provider_id: data.providerId
             },
             errors: {
                 422: 'Validation Error'
@@ -1171,6 +1323,9 @@ export class PapersService {
                 limit: data.limit,
                 author_id: data.authorId,
                 keyword: data.keyword,
+                title: data.title,
+                abstract: data.abstract,
+                author_name: data.authorName,
                 start_date: data.startDate,
                 end_date: data.endDate
             },
@@ -1181,20 +1336,20 @@ export class PapersService {
     }
 }
 
-export class PaperSyncTaskService {
+export class PaperTaskService {
     /**
-     * Read Paper Sync Tasks
-     * Retrieve paper sync tasks.
+     * Read Paper Tasks
+     * Retrieve paper tasks.
      * @param data The data for the request.
      * @param data.skip
      * @param data.limit
-     * @returns PaperSyncTasksPublic Successful Response
+     * @returns PaperTasksPublic Successful Response
      * @throws ApiError
      */
-    public static readPaperSyncTasks(data: PaperSyncTaskReadPaperSyncTasksData = {}): CancelablePromise<PaperSyncTaskReadPaperSyncTasksResponse> {
+    public static readPaperTasks(data: PaperTaskReadPaperTasksData = {}): CancelablePromise<PaperTaskReadPaperTasksResponse> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/v1/paper-sync-tasks/',
+            url: '/api/v1/paper-tasks/',
             query: {
                 skip: data.skip,
                 limit: data.limit
@@ -1206,17 +1361,17 @@ export class PaperSyncTaskService {
     }
     
     /**
-     * Create Paper Sync Task
-     * Create new paper sync task.
+     * Create Paper Task
+     * Create new paper task.
      * @param data The data for the request.
      * @param data.requestBody
-     * @returns PaperSyncTaskPublic Successful Response
+     * @returns PaperTaskPublic Successful Response
      * @throws ApiError
      */
-    public static createPaperSyncTask(data: PaperSyncTaskCreatePaperSyncTaskData): CancelablePromise<PaperSyncTaskCreatePaperSyncTaskResponse> {
+    public static createPaperTask(data: PaperTaskCreatePaperTaskData): CancelablePromise<PaperTaskCreatePaperTaskResponse> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/v1/paper-sync-tasks/',
+            url: '/api/v1/paper-tasks/',
             body: data.requestBody,
             mediaType: 'application/json',
             errors: {
@@ -1226,17 +1381,17 @@ export class PaperSyncTaskService {
     }
     
     /**
-     * Read Paper Sync Task
-     * Get paper sync task by ID.
+     * Read Paper Task
+     * Get paper task by ID.
      * @param data The data for the request.
      * @param data.id
-     * @returns PaperSyncTaskPublic Successful Response
+     * @returns PaperTaskPublic Successful Response
      * @throws ApiError
      */
-    public static readPaperSyncTask(data: PaperSyncTaskReadPaperSyncTaskData): CancelablePromise<PaperSyncTaskReadPaperSyncTaskResponse> {
+    public static readPaperTask(data: PaperTaskReadPaperTaskData): CancelablePromise<PaperTaskReadPaperTaskResponse> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/v1/paper-sync-tasks/{id}',
+            url: '/api/v1/paper-tasks/{id}',
             path: {
                 id: data.id
             },
@@ -1247,18 +1402,18 @@ export class PaperSyncTaskService {
     }
     
     /**
-     * Update Paper Sync Task
-     * Update a paper sync task.
+     * Update Paper Task
+     * Update a paper task.
      * @param data The data for the request.
      * @param data.id
      * @param data.requestBody
-     * @returns PaperSyncTaskPublic Successful Response
+     * @returns PaperTaskPublic Successful Response
      * @throws ApiError
      */
-    public static updatePaperSyncTask(data: PaperSyncTaskUpdatePaperSyncTaskData): CancelablePromise<PaperSyncTaskUpdatePaperSyncTaskResponse> {
+    public static updatePaperTask(data: PaperTaskUpdatePaperTaskData): CancelablePromise<PaperTaskUpdatePaperTaskResponse> {
         return __request(OpenAPI, {
             method: 'PUT',
-            url: '/api/v1/paper-sync-tasks/{id}',
+            url: '/api/v1/paper-tasks/{id}',
             path: {
                 id: data.id
             },
@@ -1271,111 +1426,17 @@ export class PaperSyncTaskService {
     }
     
     /**
-     * Delete Paper Sync Task
-     * Delete a paper sync task.
+     * Delete Paper Task
+     * Delete a paper task.
      * @param data The data for the request.
      * @param data.id
      * @returns Message Successful Response
      * @throws ApiError
      */
-    public static deletePaperSyncTask(data: PaperSyncTaskDeletePaperSyncTaskData): CancelablePromise<PaperSyncTaskDeletePaperSyncTaskResponse> {
+    public static deletePaperTask(data: PaperTaskDeletePaperTaskData): CancelablePromise<PaperTaskDeletePaperTaskResponse> {
         return __request(OpenAPI, {
             method: 'DELETE',
-            url: '/api/v1/paper-sync-tasks/{id}',
-            path: {
-                id: data.id
-            },
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
-    
-    /**
-     * Read Paper Sync Task Executions
-     * Get paper sync task executions by ID.
-     * @param data The data for the request.
-     * @param data.id
-     * @param data.skip
-     * @param data.limit
-     * @returns PaperSyncTaskExecutionsPublic Successful Response
-     * @throws ApiError
-     */
-    public static readPaperSyncTaskExecutions(data: PaperSyncTaskReadPaperSyncTaskExecutionsData): CancelablePromise<PaperSyncTaskReadPaperSyncTaskExecutionsResponse> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/api/v1/paper-sync-tasks/{id}/executions',
-            path: {
-                id: data.id
-            },
-            query: {
-                skip: data.skip,
-                limit: data.limit
-            },
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
-}
-
-export class PaperSyncTaskExecutionService {
-    /**
-     * Read Paper Sync Task Executions
-     * Retrieve paper sync task executions.
-     * @param data The data for the request.
-     * @param data.skip
-     * @param data.limit
-     * @returns PaperSyncTaskExecutionsPublic Successful Response
-     * @throws ApiError
-     */
-    public static readPaperSyncTaskExecutions(data: PaperSyncTaskExecutionReadPaperSyncTaskExecutionsData = {}): CancelablePromise<PaperSyncTaskExecutionReadPaperSyncTaskExecutionsResponse> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/api/v1/paper-sync-task-executions/',
-            query: {
-                skip: data.skip,
-                limit: data.limit
-            },
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
-    
-    /**
-     * Read Paper Sync Task Execution
-     * Get paper sync task execution by ID.
-     * @param data The data for the request.
-     * @param data.id
-     * @returns PaperSyncTaskExecutionPublic Successful Response
-     * @throws ApiError
-     */
-    public static readPaperSyncTaskExecution(data: PaperSyncTaskExecutionReadPaperSyncTaskExecutionData): CancelablePromise<PaperSyncTaskExecutionReadPaperSyncTaskExecutionResponse> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/api/v1/paper-sync-task-executions/{id}',
-            path: {
-                id: data.id
-            },
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
-    
-    /**
-     * Delete Paper Sync Task Execution
-     * Delete a paper sync task execution.
-     * @param data The data for the request.
-     * @param data.id
-     * @returns Message Successful Response
-     * @throws ApiError
-     */
-    public static deletePaperSyncTaskExecution(data: PaperSyncTaskExecutionDeletePaperSyncTaskExecutionData): CancelablePromise<PaperSyncTaskExecutionDeletePaperSyncTaskExecutionResponse> {
-        return __request(OpenAPI, {
-            method: 'DELETE',
-            url: '/api/v1/paper-sync-task-executions/{id}',
+            url: '/api/v1/paper-tasks/{id}',
             path: {
                 id: data.id
             },

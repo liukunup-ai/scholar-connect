@@ -4,8 +4,10 @@ import { formatDateTime } from '@/utils';
 import { FilterMatchMode } from '@primevue/core/api';
 import { useToast } from 'primevue/usetoast';
 import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 const toast = useToast();
+const router = useRouter();
 const dt = ref();
 const authors = ref(null);
 const authorDialog = ref(false);
@@ -45,6 +47,10 @@ const loadAuthors = () => {
         totalRecords.value = data.count;
         loading.value = false;
     });
+};
+
+const navigateToPapers = (author) => {
+    router.push({ path: '/papers', query: { authorId: author.id, authorName: author.name } });
 };
 
 const onPage = (event) => {
@@ -172,8 +178,13 @@ const deleteSelectedAuthors = async () => {
                 </template>
 
                 <Column selectionMode="multiple" style="width: 3rem" :exportable="false"></Column>
-                <Column field="name" header="Name" sortable style="min-width: 10rem"></Column>
-                <Column field="affiliation" header="Affiliation" sortable style="min-width: 16rem"></Column>
+                <Column field="name" header="Name" sortable style="min-width: 10rem">
+                    <template #body="{ data }">
+                        <span class="text-primary cursor-pointer hover:underline" @click="navigateToPapers(data)">{{ data.name }}</span>
+                    </template>
+                </Column>
+                <Column field="email" header="Email" sortable style="min-width: 12rem"></Column>
+                <Column field="phone" header="Phone" sortable style="min-width: 10rem"></Column>
                 <Column field="created_at" header="Created At" sortable style="min-width: 12rem">
                     <template #body="{ data }">
                         {{ formatDateTime(new Date(data.created_at)) }}
@@ -201,8 +212,12 @@ const deleteSelectedAuthors = async () => {
                     <small v-if="submitted && !author.name" class="text-red-500">Name is required.</small>
                 </div>
                 <div>
-                    <label for="affiliation" class="block font-bold mb-3">Affiliation</label>
-                    <InputText id="affiliation" v-model="author.affiliation" fluid />
+                    <label for="email" class="block font-bold mb-3">Email</label>
+                    <InputText id="email" v-model="author.email" fluid />
+                </div>
+                <div>
+                    <label for="phone" class="block font-bold mb-3">Phone</label>
+                    <InputText id="phone" v-model="author.phone" fluid />
                 </div>
             </div>
 

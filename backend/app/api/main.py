@@ -6,14 +6,15 @@ from app.api.routes import (
     author,
     category,
     celery,
+    dashboard,
     group,
     item,
+    llm_provider,
     login,
     menu,
     openapi,
     paper,
-    paper_sync_task,
-    paper_sync_task_execution,
+    paper_task,
     policy,
     private,
     role,
@@ -41,13 +42,14 @@ api_router.include_router(policy.router)
 # The business logic routers
 api_router.include_router(group.router)
 api_router.include_router(item.router)
+api_router.include_router(llm_provider.router)
 api_router.include_router(author.router)
 api_router.include_router(category.router)
 api_router.include_router(task.router)
-api_router.include_router(paper_sync_task.router)
-api_router.include_router(paper_sync_task_execution.router)
+api_router.include_router(paper_task.router)
 api_router.include_router(apis.router)
 api_router.include_router(paper.router, prefix="/papers", tags=["papers"])
+api_router.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
 
 # Include private routes only in local environment
 if settings.ENVIRONMENT == "local":

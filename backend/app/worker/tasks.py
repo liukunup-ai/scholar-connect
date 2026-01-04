@@ -1,7 +1,8 @@
+import asyncio
+import json
 import logging
 import math
 import random
-import time
 from datetime import datetime, timedelta
 
 from sqlalchemy import desc
@@ -10,19 +11,41 @@ from sqlmodel import Session, select
 from app.arxiv import ArxivClient
 from app.core.cache import cache
 from app.core.database import engine
+from app.core.llm import translate_text
 from app.model.author import Author
 from app.model.category import Category
 from app.model.link import PaperAuthorLink, PaperCategoryLink
 from app.model.paper import Paper
-from app.model.paper_sync_task import PaperSyncTask, PaperSyncTaskStatus
-from app.model.paper_sync_task_execution import PaperSyncTaskExecution
+from app.model.task import Task, TaskStatus
+from app.model.task_execution import TaskExecution
 from app.worker.celery import celery_app
 
 logger = logging.getLogger(__name__)
 
 
 @celery_app.task(name="fetch_arxiv_papers", bind=True, acks_late=True, max_retries=None)
-def fetch_arxiv_papers(
+def fetch_arxiv_papers(self, *args, **kwargs):
+    result = asyncio.run(fetch_arxiv_papers_async(self, *args, **kwargs))
+
+    # Disable task if completed successfully
+    db_task_id = self.request.headers.get("__db_task_id")
+    if db_task_id and isinstance(result, dict) and result.get("status") == "completed":
+        try:
+            with Session(engine) as session:
+                task = session.get(Task, db_task_id)
+                if task:
+                    task.enabled = False
+                    session.add(task)
+
+                    session.commit()
+                    logger.info(f"Task {db_task_id} disabled after completion.")
+        except Exception as e:
+            logger.error(f"Error disabling task {db_task_id}: {e}")
+
+    return result
+
+
+async def fetch_arxiv_papers_async(
     self,
     begin_date: str,
     end_date: str,
@@ -53,6 +76,9 @@ def fetch_arxiv_papers(
 
     logger.info(f"Starting fetch_arxiv_papers from {begin.date()} to {end.date()}")
 
+    current_execution = None
+    paper_sync_task_id = None
+
     # 2. Locking
     lock_key = "lock:fetch_arxiv_papers:singleton"
 
@@ -63,247 +89,371 @@ def fetch_arxiv_papers(
             logger.info("Task locked. Retrying in 60s...")
             raise self.retry(countdown=60)
 
-        # 3. Resume Logic
-        paper_sync_task_id = None
-        if self.request.headers:
-            paper_sync_task_id = self.request.headers.get("__paper_sync_task_id")
+        # 3. Resume Logic & Execution Creation
+        current_chunk_begin = begin
+        start_page = 0
+        celery_task_id = self.request.id
+        current_execution_id = None
 
-        try:
-            current_chunk_begin = begin
-            start_page = 0
-
-            current_execution = None
-
-            celery_task_id = self.request.id
-
-            with Session(engine) as session:
-                if celery_task_id:
-                    current_execution = session.exec(
-                        select(PaperSyncTaskExecution).where(
-                            PaperSyncTaskExecution.celery_task_id == celery_task_id
-                        )
-                    ).first()
-
-                if paper_sync_task_id:
-                    query = select(PaperSyncTaskExecution).where(
-                        PaperSyncTaskExecution.paper_sync_task_id == paper_sync_task_id
+        with Session(engine) as session:
+            # Check if execution record already exists for this celery task
+            if celery_task_id:
+                current_execution = session.exec(
+                    select(TaskExecution).where(
+                        TaskExecution.celery_task_id == celery_task_id
                     )
-                    if current_execution:
-                        query = query.where(
-                            PaperSyncTaskExecution.id != current_execution.id
-                        )
+                ).first()
+                if current_execution:
+                    current_execution_id = current_execution.id
 
-                    query = query.order_by(desc(PaperSyncTaskExecution.created_at))
-                    last_execution = session.exec(query).first()
+            # If we have a current execution, try to find previous one to resume
+            if current_execution:
+                task_id = current_execution.task_id
+                # Find last execution for this task
+                last_execution = session.exec(
+                    select(TaskExecution)
+                    .where(TaskExecution.task_id == task_id)
+                    .where(TaskExecution.id != current_execution.id)
+                    .order_by(desc(TaskExecution.created_at))
+                ).first()
 
-                    if last_execution:
-                        logger.info(
-                            f"Found previous execution: {last_execution.id} status={last_execution.status}"
-                        )
-                        if last_execution.status == PaperSyncTaskStatus.SUCCESS:
-                            if last_execution.current_end:
-                                next_start = last_execution.current_end + timedelta(days=1)
-                                if next_start <= end:
-                                    logger.info(
-                                        f"Resuming from next chunk: {next_start.date()}"
-                                    )
-                                    current_chunk_begin = next_start
-                                    start_page = 0
-                                else:
-                                    logger.info(
-                                        "Previous execution completed the requested range."
-                                    )
-                        else:
-                            if last_execution.current_begin:
-                                logger.info(
-                                    f"Resuming from interrupted chunk: {last_execution.current_begin.date()} page {last_execution.current_page}"
-                                )
-                                current_chunk_begin = last_execution.current_begin
-                                start_page = last_execution.current_page or 0
-                                if start_page > 0:
-                                    start_page -= 1
-
-            # 4. Processing Loop
-            client = ArxivClient()
-            total_new = 0
-            total_updated = 0
-
-            first_chunk = True
-
-            while current_chunk_begin <= end:
-                current_chunk_end = min(current_chunk_begin + timedelta(days=6), end)
-
-                logger.info(
-                    f"Processing chunk: {current_chunk_begin.date()} to {current_chunk_end.date()}"
-                )
-
-                query_start = current_chunk_begin.strftime("%Y%m%d") + "0000"
-                query_end = current_chunk_end.strftime("%Y%m%d") + "2359"
-
-                query_parts = [
-                    f"submittedDate:[{query_start} TO {query_end}]",
-                ]
-                if title:
-                    query_parts.append(f"ti:{title}")
-                if author:
-                    query_parts.append(f"au:{author}")
-                if abstract:
-                    query_parts.append(f"abs:{abstract}")
-                if subject_category:
-                    query_parts.append(f"cat:{subject_category}")
-                if comment:
-                    query_parts.append(f"co:{comment}")
-                if journal_reference:
-                    query_parts.append(f"jr:{journal_reference}")
-                if report_number:
-                    query_parts.append(f"rn:{report_number}")
-                if all:
-                    query_parts.append(f"all:{all}")
-
-                query = " AND ".join(query_parts)
-
-                if first_chunk:
-                    current_start_index = start_page * max_results
-                    first_chunk = False
-                else:
-                    current_start_index = 0
-                    start_page = 0
-
-                current_chunk_page = start_page + 1
-
-                while True:
-                    logger.info(
-                        f"Fetching page {current_chunk_page} (start={current_start_index})..."
-                    )
-                    time.sleep(random.uniform(10, 20))
-
+                if last_execution and last_execution.result:
                     try:
-                        response = client.search(
-                            query=query, start=current_start_index, max_results=max_results
-                        )
+                        last_result = json.loads(last_execution.result)
+                        # Check if it has state
+                        if isinstance(last_result, dict):
+                            last_status = last_execution.status
+                            last_end = last_result.get("current_end")
+                            last_begin = last_result.get("current_begin")
+                            last_page = last_result.get("current_page", 0)
 
-                        if not response.papers:
-                            logger.info("No more papers found.")
-                            break
-
-                        with Session(engine) as session:
-                            page_new = 0
-                            page_updated = 0
-                            for paper_data in response.papers:
-                                existing_paper = session.exec(
-                                    select(Paper).where(Paper.arxiv_id == paper_data.id)
-                                ).first()
-                                if existing_paper:
-                                    existing_paper.updated = paper_data.updated
-                                    existing_paper.title = paper_data.title
-                                    existing_paper.summary = paper_data.summary
-                                    session.add(existing_paper)
-                                    page_updated += 1
-                                else:
-                                    db_paper = Paper(
-                                        arxiv_id=paper_data.id,
-                                        title=paper_data.title,
-                                        summary=paper_data.summary,
-                                        published=paper_data.published,
-                                        updated=paper_data.updated,
-                                        pdf_url=paper_data.pdf_url,
-                                        html_url=paper_data.html_url,
-                                        primary_category=paper_data.primary_category,
-                                        comment=paper_data.comment,
-                                        journal_ref=paper_data.journal_ref,
-                                        doi_url=paper_data.doi_url,
+                            if last_status == TaskStatus.SUCCESS:
+                                if last_end:
+                                    last_end_date = datetime.strptime(
+                                        last_end, "%Y-%m-%d"
                                     )
-                                    session.add(db_paper)
+                                    next_start = last_end_date + timedelta(days=1)
+                                    if next_start <= end:
+                                        logger.info(
+                                            f"Resuming from next chunk: {next_start.date()}"
+                                        )
+                                        current_chunk_begin = next_start
+                                        start_page = 0
+                                    else:
+                                        logger.info(
+                                            "Previous execution completed the requested range."
+                                        )
+                            else:
+                                # Interrupted / Failed
+                                if last_begin:
+                                    last_begin_date = datetime.strptime(
+                                        last_begin, "%Y-%m-%d"
+                                    )
+                                    logger.info(
+                                        f"Resuming from interrupted chunk: {last_begin_date.date()} page {last_page}"
+                                    )
+                                    current_chunk_begin = last_begin_date
+                                    start_page = last_page or 0
+                                    if start_page > 0:
+                                        start_page -= (
+                                            1  # Retry the last page just in case
+                                        )
+                    except Exception as e:
+                        logger.warning(f"Failed to parse last execution result: {e}")
+
+        # 4. Processing Loop
+        client = ArxivClient()
+        total_new = 0
+        total_updated = 0
+
+        first_chunk = True
+
+        while current_chunk_begin <= end:
+            current_chunk_end = min(current_chunk_begin + timedelta(days=6), end)
+
+            logger.info(
+                f"Processing chunk: {current_chunk_begin.date()} to {current_chunk_end.date()}"
+            )
+
+            query_start = current_chunk_begin.strftime("%Y%m%d") + "0000"
+            query_end = current_chunk_end.strftime("%Y%m%d") + "2359"
+
+            query_parts = [
+                f"submittedDate:[{query_start} TO {query_end}]",
+            ]
+            if title:
+                query_parts.append(f"ti:{title}")
+            if author:
+                query_parts.append(f"au:{author}")
+            if abstract:
+                query_parts.append(f"abs:{abstract}")
+            if subject_category:
+                query_parts.append(f"cat:{subject_category}")
+            if comment:
+                query_parts.append(f"co:{comment}")
+            if journal_reference:
+                query_parts.append(f"jr:{journal_reference}")
+            if report_number:
+                query_parts.append(f"rn:{report_number}")
+            if all:
+                query_parts.append(f"all:{all}")
+
+            query = " AND ".join(query_parts)
+
+            if first_chunk:
+                current_start_index = start_page * max_results
+                first_chunk = False
+            else:
+                current_start_index = 0
+                start_page = 0
+
+            current_chunk_page = start_page + 1
+
+            while True:
+                logger.info(
+                    f"Fetching page {current_chunk_page} (start={current_start_index})..."
+                )
+                await asyncio.sleep(random.uniform(10, 20))
+
+                try:
+                    response = await client.search_async(
+                        query=query, start=current_start_index, max_results=max_results
+                    )
+
+                    if not response.papers:
+                        logger.info("No more papers found.")
+                        break
+
+                    with Session(engine) as session:
+                        page_new = 0
+                        page_updated = 0
+                        for paper_data in response.papers:
+                            existing_paper = session.exec(
+                                select(Paper).where(Paper.arxiv_id == paper_data.id)
+                            ).first()
+                            if existing_paper:
+                                existing_paper.updated = paper_data.updated
+                                existing_paper.title = paper_data.title
+                                existing_paper.summary = paper_data.summary
+                                session.add(existing_paper)
+                                page_updated += 1
+                                db_paper = existing_paper
+                            else:
+                                db_paper = Paper(
+                                    arxiv_id=paper_data.id,
+                                    title=paper_data.title,
+                                    summary=paper_data.summary,
+                                    published=paper_data.published,
+                                    updated=paper_data.updated,
+                                    pdf_url=paper_data.pdf_url,
+                                    html_url=paper_data.html_url,
+                                    primary_category=paper_data.primary_category,
+                                    comment=paper_data.comment,
+                                    journal_ref=paper_data.journal_ref,
+                                    doi_url=paper_data.doi_url,
+                                )
+                                session.add(db_paper)
+                                session.flush()
+                                page_new += 1
+
+                            # Handle Authors
+                            for author_data in paper_data.authors:
+                                db_author = session.exec(
+                                    select(Author).where(
+                                        Author.name == author_data.name
+                                    )
+                                ).first()
+                                if not db_author:
+                                    db_author = Author(name=author_data.name)
+                                    session.add(db_author)
                                     session.flush()
 
-                                    for author_data in paper_data.authors:
-                                        db_author = session.exec(
-                                            select(Author).where(
-                                                Author.name == author_data.name
-                                            )
-                                        ).first()
-                                        if not db_author:
-                                            db_author = Author(name=author_data.name)
-                                            session.add(db_author)
-                                            session.flush()
-                                        session.add(
-                                            PaperAuthorLink(
-                                                paper_id=db_paper.id, author_id=db_author.id
-                                            )
-                                        )
-
-                                    for category_name in paper_data.categories:
-                                        db_category = session.exec(
-                                            select(Category).where(
-                                                Category.code == category_name
-                                            )
-                                        ).first()
-                                        if not db_category:
-                                            db_category = Category(
-                                                name=category_name, code=category_name
-                                            )
-                                            session.add(db_category)
-                                            session.flush()
-                                        session.add(
-                                            PaperCategoryLink(
-                                                paper_id=db_paper.id,
-                                                category_id=db_category.id,
-                                            )
-                                        )
-
-                                    page_new += 1
-
-                            if current_execution:
-                                curr_exec = session.get(
-                                    PaperSyncTaskExecution, current_execution.id
-                                )
-                                if curr_exec:
-                                    curr_exec.current_begin = current_chunk_begin
-                                    curr_exec.current_end = current_chunk_end
-                                    curr_exec.current_page = current_chunk_page
-                                    curr_exec.total_pages = math.ceil(
-                                        response.total_results / max_results
+                                # Check link
+                                link = session.exec(
+                                    select(PaperAuthorLink).where(
+                                        PaperAuthorLink.paper_id == db_paper.id,
+                                        PaperAuthorLink.author_id == db_author.id,
                                     )
-                                    curr_exec.total_records = response.total_results
-                                    session.add(curr_exec)
+                                ).first()
+                                if not link:
+                                    session.add(
+                                        PaperAuthorLink(
+                                            paper_id=db_paper.id, author_id=db_author.id
+                                        )
+                                    )
 
-                            session.commit()
-                            total_new += page_new
-                            total_updated += page_updated
+                            # Handle Categories
+                            for category_name in paper_data.categories:
+                                db_category = session.exec(
+                                    select(Category).where(
+                                        Category.code == category_name
+                                    )
+                                ).first()
+                                if not db_category:
+                                    db_category = Category(
+                                        name=category_name, code=category_name
+                                    )
+                                    session.add(db_category)
+                                    session.flush()
 
-                        if len(response.papers) < max_results:
-                            break
+                                # Check link
+                                link = session.exec(
+                                    select(PaperCategoryLink).where(
+                                        PaperCategoryLink.paper_id == db_paper.id,
+                                        PaperCategoryLink.category_id == db_category.id,
+                                    )
+                                ).first()
+                                if not link:
+                                    session.add(
+                                        PaperCategoryLink(
+                                            paper_id=db_paper.id,
+                                            category_id=db_category.id,
+                                        )
+                                    )
 
-                        current_start_index += max_results
-                        current_chunk_page += 1
+                        # Update Execution Record
+                        if current_execution_id:
+                            curr_exec = session.get(TaskExecution, current_execution_id)
+                            if curr_exec:
+                                result_data = {
+                                    "current_begin": current_chunk_begin.strftime(
+                                        "%Y-%m-%d"
+                                    ),
+                                    "current_end": current_chunk_end.strftime(
+                                        "%Y-%m-%d"
+                                    ),
+                                    "current_page": current_chunk_page,
+                                    "total_pages": math.ceil(
+                                        response.total_results / max_results
+                                    ),
+                                    "total_records": response.total_results,
+                                    "total_new": total_new,
+                                    "total_updated": total_updated,
+                                }
+                                curr_exec.result = json.dumps(result_data)
+                                session.add(curr_exec)
 
-                    except Exception as e:
-                        logger.error(f"Error fetching: {e}")
-                        raise e
-
-                current_chunk_begin = current_chunk_end + timedelta(days=1)
-
-            if paper_sync_task_id:
-                with Session(engine) as session:
-                    task = session.get(PaperSyncTask, paper_sync_task_id)
-                    if task:
-                        task.status = PaperSyncTaskStatus.SUCCESS
-                        session.add(task)
                         session.commit()
+                        total_new += page_new
+                        total_updated += page_updated
 
-            return f"Completed. New: {total_new}, Updated: {total_updated}"
+                    if len(response.papers) < max_results:
+                        break
 
-        except Exception as e:
-            logger.error(f"Task failed: {e}")
-            if paper_sync_task_id:
-                with Session(engine) as session:
-                    task = session.get(PaperSyncTask, paper_sync_task_id)
-                    if task:
-                        task.status = PaperSyncTaskStatus.FAILED
-                        session.add(task)
-                        session.commit()
-            raise e
+                    current_start_index += max_results
+                    current_chunk_page += 1
 
+                except Exception as e:
+                    logger.error(f"Error fetching: {e}")
+                    raise e
+
+            current_chunk_begin = current_chunk_end + timedelta(days=1)
+
+        return {
+            "status": "completed",
+            "total_new": total_new,
+            "total_updated": total_updated,
+            "current_end": end.strftime("%Y-%m-%d"),
+        }
+
+    except Exception as e:
+        logger.error(f"Task failed: {e}")
+        raise e
     finally:
         if have_lock:
             cache.redis.delete(lock_key)
+
+
+def _run_translation_loop(model_class, source_field, target_field, lock_key, limit=10):
+    """
+    Generic translation loop.
+    """
+    # Acquire lock with 1-hour timeout
+    have_lock = cache.redis.set(lock_key, "1", nx=True, ex=60 * 60)
+    if not have_lock:
+        logger.info(f"Task {lock_key} already running. Skipping.")
+        return "Skipped (Locked)"
+
+    logger.info(f"Starting translation task: {lock_key} for {model_class.__name__}")
+    total_translated = 0
+    try:
+        while True:
+            with Session(engine) as session:
+                # Dynamic query construction
+                # We want: where(target_field == None, source_field != None)
+                source_attr = getattr(model_class, source_field)
+                target_attr = getattr(model_class, target_field)
+
+                statement = (
+                    select(model_class)
+                    .where(target_attr == None, source_attr != None)
+                    .limit(limit)
+                )
+
+                items = session.exec(statement).all()
+
+                if not items:
+                    logger.info(f"No more items to translate for {lock_key}")
+                    break
+
+                logger.info(f"Fetched {len(items)} items to translate for {lock_key}")
+
+                for item in items:
+                    try:
+                        text_to_translate = getattr(item, source_field)
+                        if text_to_translate:
+                            logger.info(
+                                f"Translating {model_class.__name__} {item.id}..."
+                            )
+                            translated_text = translate_text(text_to_translate)
+                            setattr(item, target_field, translated_text)
+                            session.add(item)
+                            total_translated += 1
+                    except Exception as e:
+                        logger.error(
+                            f"Error translating {model_class.__name__} {item.id}: {e}"
+                        )
+
+                session.commit()
+                logger.info(
+                    f"Batch committed. Total translated so far: {total_translated}"
+                )
+
+    except Exception as e:
+        logger.error(f"Translation task {lock_key} failed: {e}")
+    finally:
+        cache.redis.delete(lock_key)
+        logger.info(f"Finished translation task: {lock_key}. Total: {total_translated}")
+
+    return f"Translated {total_translated} items"
+
+
+@celery_app.task(name="translate_paper_title", bind=True, acks_late=True)
+def translate_paper_title(self):
+    return _run_translation_loop(
+        Paper, "title", "title_zh_cn", "lock:translate_paper_title"
+    )
+
+
+@celery_app.task(name="translate_paper_summary", bind=True, acks_late=True)
+def translate_paper_summary(self):
+    return _run_translation_loop(
+        Paper, "summary", "summary_zh_cn", "lock:translate_paper_summary"
+    )
+
+
+@celery_app.task(name="translate_category_name", bind=True, acks_late=True)
+def translate_category_name(self):
+    return _run_translation_loop(
+        Category, "name", "name_translated", "lock:translate_category_name"
+    )
+
+
+@celery_app.task(name="translate_category_description", bind=True, acks_late=True)
+def translate_category_description(self):
+    return _run_translation_loop(
+        Category,
+        "description",
+        "description_translated",
+        "lock:translate_category_description",
+    )

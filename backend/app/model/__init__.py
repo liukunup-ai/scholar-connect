@@ -52,6 +52,13 @@ from app.model.item import (
     ItemUpdate,
 )
 from app.model.link import GroupMemberLink, PaperAuthorLink
+from app.model.llm_provider import (
+    LLMProvider,
+    LLMProviderCreate,
+    LLMProviderPublic,
+    LLMProvidersPublic,
+    LLMProviderUpdate,
+)
 from app.model.menu import (
     Menu,
     MenuCreate,
@@ -64,18 +71,13 @@ from app.model.paper import (
     PaperPublic,
     PapersPublic,
 )
-from app.model.paper_sync_task import (
-    PaperSyncTask,
-    PaperSyncTaskBase,
-    PaperSyncTaskCreate,
-    PaperSyncTaskPublic,
-    PaperSyncTasksPublic,
-    PaperSyncTaskStatus,
-    PaperSyncTaskUpdate,
-)
-from app.model.paper_sync_task_execution import (
-    PaperSyncTaskExecution,
-    PaperSyncTaskExecutionPublic,
+from app.model.paper_task import (
+    PaperTask,
+    PaperTaskBase,
+    PaperTaskCreate,
+    PaperTaskPublic,
+    PaperTasksPublic,
+    PaperTaskUpdate,
 )
 from app.model.role import (
     Role,
@@ -150,8 +152,18 @@ __all__ = [
     "ItemUpdate",
     "ItemPublic",
     "ItemsPublic",
+    "LLMProvider",
+    "LLMProviderCreate",
+    "LLMProviderUpdate",
+    "LLMProviderPublic",
+    "LLMProvidersPublic",
     "GroupMemberLink",
     "PaperAuthorLink",
+    "PaperTask",
+    "PaperTaskCreate",
+    "PaperTaskUpdate",
+    "PaperTaskPublic",
+    "PaperTasksPublic",
     "Menu",
     "MenuCreate",
     "MenuUpdate",

@@ -1,6 +1,5 @@
 import uuid
 from datetime import datetime
-from enum import Enum
 from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship, SQLModel
@@ -9,19 +8,11 @@ from .base import BaseDataModel, DateTime
 from .user import UserPublic
 
 if TYPE_CHECKING:
-    from .paper_sync_task_execution import PaperSyncTaskExecution
+    from .task import Task
     from .user import User
 
 
-class PaperSyncTaskStatus(str, Enum):
-    PENDING = "pending"
-    RUNNING = "running"
-    SUCCESS = "success"
-    FAILED = "failed"
-    DISABLED = "disabled"
-
-
-class PaperSyncTaskBase(SQLModel):
+class PaperTaskBase(SQLModel):
     name: str = Field(max_length=255, nullable=False, index=True)
     description: str | None = Field(default=None, max_length=512)
     title: str | None = Field(default=None, max_length=512)
@@ -39,38 +30,37 @@ class PaperSyncTaskBase(SQLModel):
     sort_order: str = Field(default="descending", nullable=True)
     begin_date: datetime | None = Field(default=None)
     end_date: datetime | None = Field(default=None)
-    crontab: str = Field(max_length=255, nullable=False)
-    status: PaperSyncTaskStatus = Field(default=PaperSyncTaskStatus.PENDING)
-    is_enabled: bool = Field(default=True)
 
 
-class PaperSyncTaskCreate(PaperSyncTaskBase):
-    pass
+class PaperTaskCreate(PaperTaskBase):
+    enabled: bool = True
 
 
-class PaperSyncTaskUpdate(PaperSyncTaskBase):
+class PaperTaskUpdate(PaperTaskBase):
     name: str | None = None
-    crontab: str | None = None
+    enabled: bool | None = None
 
 
-class PaperSyncTask(PaperSyncTaskBase, BaseDataModel, table=True):
-    __tablename__ = "paper_sync_tasks"
+class PaperTask(PaperTaskBase, BaseDataModel, table=True):
+    __tablename__ = "paper_tasks"
 
     owner_id: uuid.UUID = Field(foreign_key="users.id", nullable=False)
-    owner: "User" = Relationship(back_populates="paper_sync_tasks")
+    owner: "User" = Relationship(back_populates="paper_tasks")
 
-    executions: list["PaperSyncTaskExecution"] = Relationship(
-        back_populates="paper_sync_task", cascade_delete=True
-    )
+    task_id: uuid.UUID | None = Field(foreign_key="tasks.id", nullable=True)
+    task: "Task" = Relationship(back_populates="paper_task")
 
 
-class PaperSyncTaskPublic(PaperSyncTaskBase):
+class PaperTaskPublic(PaperTaskBase):
     id: uuid.UUID
     owner: UserPublic | None = None
+    task_id: uuid.UUID | None = None
     created_at: DateTime
     updated_at: DateTime
+    status: str | None = None
+    enabled: bool | None = None
 
 
-class PaperSyncTasksPublic(SQLModel):
-    data: list[PaperSyncTaskPublic]
+class PaperTasksPublic(SQLModel):
+    data: list[PaperTaskPublic]
     count: int

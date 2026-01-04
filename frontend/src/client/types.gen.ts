@@ -196,27 +196,35 @@ export type Body_User_upload_avatar = {
 };
 
 export type CategoriesPublic = {
-    categories: Array<CategoryPublic>;
+    data: Array<CategoryPublic>;
     count: number;
 };
 
 export type CategoryCreate = {
-    name: string;
+    code: string;
+    name?: (string | null);
     description?: (string | null);
+    name_translated?: (string | null);
+    description_translated?: (string | null);
 };
 
 export type CategoryPublic = {
     id: string;
     code: string;
-    name: string;
+    name?: (string | null);
+    name_translated?: (string | null);
     description?: (string | null);
+    description_translated?: (string | null);
     created_at?: (string | null);
     updated_at?: (string | null);
 };
 
 export type CategoryUpdate = {
+    code?: (string | null);
     name?: (string | null);
     description?: (string | null);
+    name_translated?: (string | null);
+    description_translated?: (string | null);
 };
 
 export type GroupCreate = {
@@ -274,6 +282,43 @@ export type ItemUpdate = {
     name?: (string | null);
     description?: (string | null);
     owner_id?: (string | null);
+};
+
+export type LLMProviderCreate = {
+    name: string;
+    provider: string;
+    base_url?: (string | null);
+    api_key?: (string | null);
+    model?: (string | null);
+    is_active?: boolean;
+    is_default?: boolean;
+};
+
+export type LLMProviderPublic = {
+    id: string;
+    name: string;
+    provider: string;
+    base_url?: (string | null);
+    model?: (string | null);
+    is_active: boolean;
+    is_default: boolean;
+    created_at?: (string | null);
+    updated_at?: (string | null);
+};
+
+export type LLMProvidersPublic = {
+    data: Array<LLMProviderPublic>;
+    total: number;
+};
+
+export type LLMProviderUpdate = {
+    name?: (string | null);
+    provider?: (string | null);
+    base_url?: (string | null);
+    api_key?: (string | null);
+    model?: (string | null);
+    is_active?: (boolean | null);
+    is_default?: (boolean | null);
 };
 
 export type MenuCreate = {
@@ -360,9 +405,10 @@ export type PapersPublic = {
     count: number;
 };
 
-export type PaperSyncTaskCreate = {
+export type PaperTaskCreate = {
     name: string;
     description?: (string | null);
+    cron_schedule?: string;
     title?: (string | null);
     author?: (string | null);
     abstract?: (string | null);
@@ -378,37 +424,12 @@ export type PaperSyncTaskCreate = {
     sort_order?: string;
     begin_date?: (string | null);
     end_date?: (string | null);
-    crontab: string;
-    status?: PaperSyncTaskStatus;
-    is_enabled?: boolean;
 };
 
-export type PaperSyncTaskExecutionPublic = {
-    paper_sync_task_id: string;
-    task_name?: (string | null);
-    celery_task_id: string;
-    celery_task_args?: (string | null);
-    celery_task_kwargs?: (string | null);
-    status?: string;
-    started_at?: (string | null);
-    completed_at?: (string | null);
-    result?: (string | null);
-    traceback?: (string | null);
-    worker?: (string | null);
-    runtime?: (number | null);
-    id: string;
-    created_at: string;
-    updated_at: string;
-};
-
-export type PaperSyncTaskExecutionsPublic = {
-    data: Array<PaperSyncTaskExecutionPublic>;
-    count: number;
-};
-
-export type PaperSyncTaskPublic = {
+export type PaperTaskPublic = {
     name: string;
     description?: (string | null);
+    cron_schedule?: string;
     title?: (string | null);
     author?: (string | null);
     abstract?: (string | null);
@@ -424,25 +445,21 @@ export type PaperSyncTaskPublic = {
     sort_order?: string;
     begin_date?: (string | null);
     end_date?: (string | null);
-    crontab: string;
-    status?: PaperSyncTaskStatus;
-    is_enabled?: boolean;
     id: string;
     owner?: (UserPublic | null);
     created_at: string;
     updated_at: string;
 };
 
-export type PaperSyncTasksPublic = {
-    data: Array<PaperSyncTaskPublic>;
+export type PaperTasksPublic = {
+    data: Array<PaperTaskPublic>;
     count: number;
 };
 
-export type PaperSyncTaskStatus = 'pending' | 'running' | 'success' | 'failed' | 'disabled';
-
-export type PaperSyncTaskUpdate = {
+export type PaperTaskUpdate = {
     name?: (string | null);
     description?: (string | null);
+    cron_schedule?: string;
     title?: (string | null);
     author?: (string | null);
     abstract?: (string | null);
@@ -458,9 +475,6 @@ export type PaperSyncTaskUpdate = {
     sort_order?: string;
     begin_date?: (string | null);
     end_date?: (string | null);
-    crontab?: (string | null);
-    status?: PaperSyncTaskStatus;
-    is_enabled?: boolean;
 };
 
 /**
@@ -559,6 +573,7 @@ export type TaskCreate = {
     last_run_time?: (string | null);
     next_run_time?: (string | null);
     celery_task_id?: (string | null);
+    max_execution_records?: (number | null);
 };
 
 export type TaskExecutionPublic = {
@@ -649,6 +664,7 @@ export type TaskUpdate = {
     interval_days?: (number | null);
     status?: (TaskStatus | null);
     enabled?: (boolean | null);
+    max_execution_records?: (number | null);
     last_run_time?: (string | null);
     next_run_time?: (string | null);
     celery_task_id?: (string | null);
@@ -892,6 +908,12 @@ export type CeleryGetCeleryStatsResponse = (unknown);
 
 export type CeleryGetRegisteredTasksResponse = (unknown);
 
+export type DashboardGetDashboardStatsResponse = (unknown);
+
+export type DashboardGetCategoryDistributionResponse = (unknown);
+
+export type DashboardGetPaperGrowthResponse = (unknown);
+
 export type GroupReadGroupsData = {
     limit?: number;
     skip?: number;
@@ -955,6 +977,38 @@ export type ItemDeleteItemData = {
 };
 
 export type ItemDeleteItemResponse = (Message);
+
+export type LlmProviderReadLlmProvidersData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type LlmProviderReadLlmProvidersResponse = (LLMProvidersPublic);
+
+export type LlmProviderCreateLlmProviderData = {
+    requestBody: LLMProviderCreate;
+};
+
+export type LlmProviderCreateLlmProviderResponse = (LLMProviderPublic);
+
+export type LlmProviderUpdateLlmProviderData = {
+    providerId: string;
+    requestBody: LLMProviderUpdate;
+};
+
+export type LlmProviderUpdateLlmProviderResponse = (LLMProviderPublic);
+
+export type LlmProviderReadLlmProviderData = {
+    providerId: string;
+};
+
+export type LlmProviderReadLlmProviderResponse = (LLMProviderPublic);
+
+export type LlmProviderDeleteLlmProviderData = {
+    providerId: string;
+};
+
+export type LlmProviderDeleteLlmProviderResponse = (unknown);
 
 export type LoginGetLoginConfigResponse = (unknown);
 
@@ -1044,7 +1098,10 @@ export type OpenApiOpenapiDemoResponse = (Message);
 export type PapersReadPapersData = {
     authorId?: (string | null);
     endDate?: (string | null);
-    keyword?: (string | null);
+    keyword?: (Array<string> | null);
+    title?: (Array<string> | null);
+    abstract?: (Array<string> | null);
+    authorName?: (Array<string> | null);
     limit?: number;
     skip?: number;
     startDate?: (string | null);
@@ -1052,64 +1109,37 @@ export type PapersReadPapersData = {
 
 export type PapersReadPapersResponse = (PapersPublic);
 
-export type PaperSyncTaskReadPaperSyncTasksData = {
+export type PaperTaskReadPaperTasksData = {
     limit?: number;
     skip?: number;
 };
 
-export type PaperSyncTaskReadPaperSyncTasksResponse = (PaperSyncTasksPublic);
+export type PaperTaskReadPaperTasksResponse = (PaperTasksPublic);
 
-export type PaperSyncTaskCreatePaperSyncTaskData = {
-    requestBody: PaperSyncTaskCreate;
+export type PaperTaskCreatePaperTaskData = {
+    requestBody: PaperTaskCreate;
 };
 
-export type PaperSyncTaskCreatePaperSyncTaskResponse = (PaperSyncTaskPublic);
+export type PaperTaskCreatePaperTaskResponse = (PaperTaskPublic);
 
-export type PaperSyncTaskReadPaperSyncTaskData = {
+export type PaperTaskReadPaperTaskData = {
     id: string;
 };
 
-export type PaperSyncTaskReadPaperSyncTaskResponse = (PaperSyncTaskPublic);
+export type PaperTaskReadPaperTaskResponse = (PaperTaskPublic);
 
-export type PaperSyncTaskUpdatePaperSyncTaskData = {
+export type PaperTaskUpdatePaperTaskData = {
     id: string;
-    requestBody: PaperSyncTaskUpdate;
+    requestBody: PaperTaskUpdate;
 };
 
-export type PaperSyncTaskUpdatePaperSyncTaskResponse = (PaperSyncTaskPublic);
+export type PaperTaskUpdatePaperTaskResponse = (PaperTaskPublic);
 
-export type PaperSyncTaskDeletePaperSyncTaskData = {
-    id: string;
-};
-
-export type PaperSyncTaskDeletePaperSyncTaskResponse = (Message);
-
-export type PaperSyncTaskReadPaperSyncTaskExecutionsData = {
-    id: string;
-    limit?: number;
-    skip?: number;
-};
-
-export type PaperSyncTaskReadPaperSyncTaskExecutionsResponse = (PaperSyncTaskExecutionsPublic);
-
-export type PaperSyncTaskExecutionReadPaperSyncTaskExecutionsData = {
-    limit?: number;
-    skip?: number;
-};
-
-export type PaperSyncTaskExecutionReadPaperSyncTaskExecutionsResponse = (PaperSyncTaskExecutionsPublic);
-
-export type PaperSyncTaskExecutionReadPaperSyncTaskExecutionData = {
+export type PaperTaskDeletePaperTaskData = {
     id: string;
 };
 
-export type PaperSyncTaskExecutionReadPaperSyncTaskExecutionResponse = (PaperSyncTaskExecutionPublic);
-
-export type PaperSyncTaskExecutionDeletePaperSyncTaskExecutionData = {
-    id: string;
-};
-
-export type PaperSyncTaskExecutionDeletePaperSyncTaskExecutionResponse = (Message);
+export type PaperTaskDeletePaperTaskResponse = (Message);
 
 export type PolicyReadPoliciesResponse = (Array<Policy>);
 

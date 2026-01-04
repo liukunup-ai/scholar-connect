@@ -25,8 +25,8 @@ onMounted(() => {
 
 const loadCategories = () => {
     loading.value = true;
-    CategoryService.readCategories().then((data) => {
-        categories.value = data.categories;
+    CategoryService.readCategories({ limit: 1000 }).then((data) => {
+        categories.value = data.data;
         loading.value = false;
     });
 };
@@ -151,12 +151,12 @@ const deleteSelectedCategories = async () => {
                 <Column field="code" header="Code" sortable style="min-width: 10rem"></Column>
                 <Column field="name" header="Name" sortable style="min-width: 10rem">
                     <template #body="{ data }">
-                        {{ data.name_translated || data.name }}
+                        <span v-tooltip.top="{ value: data.name, class: 'wide-tooltip' }">{{ data.name_translated || data.name }}</span>
                     </template>
                 </Column>
                 <Column field="description" header="Description" sortable style="min-width: 16rem">
                     <template #body="{ data }">
-                        {{ data.description_translated || data.description }}
+                        <span v-tooltip.top="{ value: data.description, class: 'wide-tooltip' }">{{ data.description_translated || data.description }}</span>
                     </template>
                 </Column>
                 <Column :exportable="false" style="min-width: 8rem">
