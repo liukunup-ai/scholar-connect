@@ -3,12 +3,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query
 from sqlalchemy.orm import selectinload
-from sqlmodel import func, or_, select, col
+from sqlmodel import col, func, or_, select
 
 from app.api.deps import SessionDep
+from app.model.author import Author
 from app.model.link import PaperAuthorLink
 from app.model.paper import Paper, PapersPublic
-from app.model.author import Author
 
 router = APIRouter()
 
@@ -47,7 +47,7 @@ def read_papers(
             keyword_filter = or_(
                 col(Paper.title).icontains(k),
                 col(Paper.summary).icontains(k),
-                Paper.authors.any(col(Author.name).icontains(k))
+                Paper.authors.any(col(Author.name).icontains(k)),
             )
             count_statement = count_statement.where(keyword_filter)
             statement = statement.where(keyword_filter)
