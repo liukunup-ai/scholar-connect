@@ -11,6 +11,7 @@ from .role import Role, RolePublic
 if TYPE_CHECKING:
     from .api import Api
     from .application import Application
+    from .collection import CollectionTag, PaperCollection
     from .group import Group
     from .item import Item
     from .llm_provider import LLMProvider
@@ -97,6 +98,10 @@ class User(UserBase, BaseDataModel, table=True):
     group_members: list["Group"] = Relationship(
         back_populates="members", link_model=GroupMemberLink
     )
+
+    # Collection
+    collection_tags: list["CollectionTag"] = Relationship(back_populates="owner")
+    paper_collections: list["PaperCollection"] = Relationship(back_populates="owner")
 
 
 class UserPublic(SQLModel):

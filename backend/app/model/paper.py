@@ -12,6 +12,7 @@ from .link import PaperAuthorLink, PaperCategoryLink
 if TYPE_CHECKING:
     from .author import Author
     from .category import Category
+    from .collection import PaperCollection
 
 
 class PaperBase(SQLModel):
@@ -38,6 +39,9 @@ class Paper(PaperBase, BaseDataModel, table=True):
     )
     categories: list["Category"] = Relationship(
         back_populates="papers", link_model=PaperCategoryLink
+    )
+    collections: list["PaperCollection"] = Relationship(
+        back_populates="paper", cascade_delete=True
     )
 
 

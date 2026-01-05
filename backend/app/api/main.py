@@ -6,6 +6,7 @@ from app.api.routes import (
     author,
     category,
     celery,
+    collection,
     dashboard,
     group,
     item,
@@ -49,6 +50,7 @@ api_router.include_router(task.router)
 api_router.include_router(paper_task.router)
 api_router.include_router(apis.router)
 api_router.include_router(paper.router, prefix="/papers", tags=["papers"])
+api_router.include_router(collection.router, prefix="/collections", tags=["collections"])
 api_router.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
 
 # Include private routes only in local environment

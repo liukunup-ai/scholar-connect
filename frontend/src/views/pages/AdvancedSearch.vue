@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { PapersService } from '@/client';
+import CollectionDialog from '@/components/CollectionDialog.vue';
 
 const searchQuery = ref('');
 const searchType = ref('keyword');
@@ -11,6 +12,8 @@ const totalRecords = ref(0);
 const loading = ref(false);
 const first = ref(0);
 const rows = ref(10);
+const collectionDialogVisible = ref(false);
+const selectedPaperId = ref(null);
 
 const searchTypes = [
     { label: '关键词', value: 'keyword' },
@@ -120,6 +123,16 @@ function highlightText(text) {
     return text.replace(pattern, '<span class="bg-yellow-200">$1</span>');
 }
 
+function showCollectionDialog(paperId) {
+    selectedPaperId.value = paperId;
+    collectionDialogVisible.value = true;
+}
+
+function onCollected() {
+    // Optional: refresh the paper list or update UI
+    console.log('Paper collected successfully');
+}
+
 onMounted(() => {
     window.addEventListener('scroll', handleScroll);
 });
@@ -162,8 +175,18 @@ onUnmounted(() => {
                             <div v-for="(item, index) in slotProps.items" :key="index" class="break-inside-avoid mb-4">
                                 <div class="p-4 border rounded-lg hover:shadow-md transition-shadow bg-white flex flex-col">
                                     <div class="flex justify-between items-start gap-2 mb-1">
-                                        <h3 class="text-xl font-bold text-blue-600 cursor-pointer hover:underline" v-html="highlightText(item.title)"></h3>
-                                        <Tag :value="item.primary_category" severity="info" class="shrink-0"></Tag>
+                                        <h3 class="text-xl font-bold text-blue-600 cursor-pointer hover:underline flex-1" v-html="highlightText(item.title)"></h3>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <Tag :value="item.primary_category" severity="info"></Tag>
+                                            <Button 
+                                                icon="pi pi-star" 
+                                                text 
+                                                rounded
+                                                severity="secondary"
+                                                @click="showCollectionDialog(item.id)"
+                                                v-tooltip.top="'收藏'"
+                                            />
+                                        </div>
                                     </div>
                                     <div class="text-sm text-gray-600 mb-2 flex gap-2 items-center flex-wrap">
                                         <div class="flex flex-wrap gap-1">
@@ -203,5 +226,12 @@ onUnmounted(() => {
             </div>
         </div>
         <ScrollTop />
+        
+        <!-- Collection Dialog -->
+        <CollectionDialog 
+            v-model:visible="collectionDialogVisible"
+            :paper-id="selectedPaperId"
+            @collected="onCollected"
+        />
     </div>
 </template>
