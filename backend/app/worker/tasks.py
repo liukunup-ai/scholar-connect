@@ -45,6 +45,25 @@ def fetch_arxiv_papers(self, *args, **kwargs):
     return result
 
 
+@celery_app.task(name="fetch_daily_arxiv_papers", bind=True, acks_late=True)
+def fetch_daily_arxiv_papers(self):
+    """
+    Daily task to fetch papers from the previous day.
+    """
+    yesterday = datetime.now() - timedelta(days=1)
+    date_str = yesterday.strftime("%Y%m%d")
+    logger.info(f"Starting daily fetch for {date_str}")
+
+    try:
+        result = asyncio.run(
+            fetch_arxiv_papers_async(self, begin_date=date_str, end_date=date_str)
+        )
+        return result
+    except Exception as e:
+        logger.error(f"Error fetching daily papers: {e}")
+        raise e
+
+
 async def fetch_arxiv_papers_async(
     self,
     begin_date: str,
@@ -213,7 +232,9 @@ async def fetch_arxiv_papers_async(
                 logger.info(
                     f"Fetching page {current_chunk_page} (start={current_start_index})..."
                 )
-                await asyncio.sleep(random.uniform(10, 20))
+                await asyncio.sleep(
+                    random.uniform(30, 90)
+                )  # Random delay between 30-90s
 
                 try:
                     response = await client.search_async(

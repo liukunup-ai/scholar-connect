@@ -868,6 +868,18 @@ def init_db(session: Session) -> None:
 
     tasks_to_create = [
         {
+            "name": "Fetch Daily arXiv Papers",
+            "description": "Fetch papers from arXiv for the previous day",
+            "task_type": TaskType.PERIODIC,
+            "periodic_schedule_type": PeriodicScheduleType.CRONTAB,
+            "crontab_minute": "0",
+            "crontab_hour": "2",
+            "celery_task_name": "fetch_daily_arxiv_papers",
+            "status": TaskStatus.PENDING,
+            "enabled": True,
+            "max_execution_records": 30,
+        },
+        {
             "name": "Fetch arXiv Papers",
             "description": "Fetch papers from arXiv",
             "task_type": TaskType.ASYNC,
@@ -875,6 +887,7 @@ def init_db(session: Session) -> None:
             "status": TaskStatus.PENDING,
             "celery_task_kwargs": '{"begin_date": "20251201", "end_date": "20251210", "subject_category": "cs.AI", "all": "Transformer"}',
             "enabled": True,
+            "max_execution_records": 100,
         },
         {
             "name": "Translate Paper Title",
@@ -933,7 +946,10 @@ def init_db(session: Session) -> None:
             session.refresh(task)
 
         # Create PaperTask for Fetch arXiv Papers
-        if task.celery_task_name == "fetch_arxiv_papers":
+        if (
+            task.celery_task_name == "fetch_arxiv_papers"
+            or task.celery_task_name == "fetch_daily_arxiv_papers"
+        ):
             paper_task = session.exec(
                 select(PaperTask).where(PaperTask.task_id == task.id)
             ).first()

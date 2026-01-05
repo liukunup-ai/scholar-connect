@@ -76,7 +76,9 @@ def task_prerun_handler(task_id=None, task=None, *args, **kwargs):  # noqa: ARG0
     task_args = kwargs.get("args")
     task_kwargs = kwargs.get("kwargs")
 
-    celery_task_args = json.dumps(task_args, default=str) if task_args is not None else None
+    celery_task_args = (
+        json.dumps(task_args, default=str) if task_args is not None else None
+    )
     celery_task_kwargs = (
         json.dumps(task_kwargs, default=str) if task_kwargs is not None else None
     )
