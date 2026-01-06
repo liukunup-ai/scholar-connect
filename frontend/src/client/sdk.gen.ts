@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { ApiReadApisResponse, ApiCreateApiData, ApiCreateApiResponse, ApiReadApiData, ApiReadApiResponse, ApiUpdateApiData, ApiUpdateApiResponse, ApiDeleteApiData, ApiDeleteApiResponse, ApiReadApiPoliciesData, ApiReadApiPoliciesResponse, ApplicationReadApplicationsData, ApplicationReadApplicationsResponse, ApplicationCreateApplicationData, ApplicationCreateApplicationResponse, ApplicationReadApplicationData, ApplicationReadApplicationResponse, ApplicationUpdateApplicationData, ApplicationUpdateApplicationResponse, ApplicationDeleteApplicationData, ApplicationDeleteApplicationResponse, AuthorReadAuthorsData, AuthorReadAuthorsResponse, AuthorCreateAuthorData, AuthorCreateAuthorResponse, AuthorReadAuthorData, AuthorReadAuthorResponse, AuthorUpdateAuthorData, AuthorUpdateAuthorResponse, AuthorDeleteAuthorData, AuthorDeleteAuthorResponse, CategoryReadCategoriesData, CategoryReadCategoriesResponse, CategoryCreateCategoryData, CategoryCreateCategoryResponse, CategoryReadCategoryData, CategoryReadCategoryResponse, CategoryUpdateCategoryData, CategoryUpdateCategoryResponse, CategoryDeleteCategoryData, CategoryDeleteCategoryResponse, CeleryGetWorkersResponse, CeleryGetActiveTasksResponse, CeleryGetScheduledTasksResponse, CeleryGetReservedTasksResponse, CeleryGetTaskStatusData, CeleryGetTaskStatusResponse, CeleryRevokeTaskData, CeleryRevokeTaskResponse, CeleryGetCeleryStatsResponse, CeleryGetRegisteredTasksResponse, DashboardGetDashboardStatsResponse, DashboardGetCategoryDistributionResponse, DashboardGetPaperGrowthResponse, GroupReadGroupsData, GroupReadGroupsResponse, GroupCreateGroupData, GroupCreateGroupResponse, GroupReadGroupData, GroupReadGroupResponse, GroupUpdateGroupData, GroupUpdateGroupResponse, GroupDeleteGroupData, GroupDeleteGroupResponse, ItemReadItemsData, ItemReadItemsResponse, ItemCreateItemData, ItemCreateItemResponse, ItemReadItemData, ItemReadItemResponse, ItemUpdateItemData, ItemUpdateItemResponse, ItemDeleteItemData, ItemDeleteItemResponse, LlmProviderReadLlmProvidersData, LlmProviderReadLlmProvidersResponse, LlmProviderCreateLlmProviderData, LlmProviderCreateLlmProviderResponse, LlmProviderUpdateLlmProviderData, LlmProviderUpdateLlmProviderResponse, LlmProviderReadLlmProviderData, LlmProviderReadLlmProviderResponse, LlmProviderDeleteLlmProviderData, LlmProviderDeleteLlmProviderResponse, LoginGetLoginConfigResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginRefreshTokenData, LoginRefreshTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, LoginRegisterData, LoginRegisterResponse, LoginLoginOidcResponse, LoginLoginOidcCallbackData, LoginLoginOidcCallbackResponse, LoginLogoutOidcResponse, MenuReadMenusResponse, MenuCreateMenuData, MenuCreateMenuResponse, MenuReadMenuData, MenuReadMenuResponse, MenuUpdateMenuData, MenuUpdateMenuResponse, MenuDeleteMenuData, MenuDeleteMenuResponse, MenuReadMenuPoliciesData, MenuReadMenuPoliciesResponse, OpenApiOpenapiDemoResponse, PapersReadPapersData, PapersReadPapersResponse, PaperTaskReadPaperTasksData, PaperTaskReadPaperTasksResponse, PaperTaskCreatePaperTaskData, PaperTaskCreatePaperTaskResponse, PaperTaskReadPaperTaskData, PaperTaskReadPaperTaskResponse, PaperTaskUpdatePaperTaskData, PaperTaskUpdatePaperTaskResponse, PaperTaskDeletePaperTaskData, PaperTaskDeletePaperTaskResponse, PolicyReadPoliciesResponse, PolicyAddPolicyData, PolicyAddPolicyResponse, PolicyRemovePolicyData, PolicyRemovePolicyResponse, PrivateCreateUserData, PrivateCreateUserResponse, RoleReadRolesData, RoleReadRolesResponse, RoleCreateRoleData, RoleCreateRoleResponse, RoleReadRoleData, RoleReadRoleResponse, RoleUpdateRoleData, RoleUpdateRoleResponse, RoleDeleteRoleData, RoleDeleteRoleResponse, SettingsGetSettingsResponse, SettingsUpdateSettingsData, SettingsUpdateSettingsResponse, TaskReadTasksData, TaskReadTasksResponse, TaskCreateTaskData, TaskCreateTaskResponse, TaskGetRegisteredTasksResponse, TaskReadTaskData, TaskReadTaskResponse, TaskUpdateTaskData, TaskUpdateTaskResponse, TaskDeleteTaskData, TaskDeleteTaskResponse, TaskTriggerTaskData, TaskTriggerTaskResponse, TaskEnableTaskData, TaskEnableTaskResponse, TaskDisableTaskData, TaskDisableTaskResponse, TaskGetAllTaskExecutionsData, TaskGetAllTaskExecutionsResponse, TaskGetExecutionData, TaskGetExecutionResponse, TaskDeleteExecutionData, TaskDeleteExecutionResponse, TaskGetTaskExecutionStatusData, TaskGetTaskExecutionStatusResponse, TaskGetTaskExecutionsData, TaskGetTaskExecutionsResponse, UserReadUsersData, UserReadUsersResponse, UserCreateUserData, UserCreateUserResponse, UserReadUserMeResponse, UserDeleteUserMeResponse, UserUpdateUserMeData, UserUpdateUserMeResponse, UserUpdatePasswordMeData, UserUpdatePasswordMeResponse, UserRegisterUserData, UserRegisterUserResponse, UserReadUserByIdData, UserReadUserByIdResponse, UserUpdateUserData, UserUpdateUserResponse, UserDeleteUserData, UserDeleteUserResponse, UserForceLogoutData, UserForceLogoutResponse, UserReadUserMenuResponse, UserUploadAvatarData, UserUploadAvatarResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { ApiReadApisResponse, ApiCreateApiData, ApiCreateApiResponse, ApiReadApiData, ApiReadApiResponse, ApiUpdateApiData, ApiUpdateApiResponse, ApiDeleteApiData, ApiDeleteApiResponse, ApiReadApiPoliciesData, ApiReadApiPoliciesResponse, ApplicationReadApplicationsData, ApplicationReadApplicationsResponse, ApplicationCreateApplicationData, ApplicationCreateApplicationResponse, ApplicationReadApplicationData, ApplicationReadApplicationResponse, ApplicationUpdateApplicationData, ApplicationUpdateApplicationResponse, ApplicationDeleteApplicationData, ApplicationDeleteApplicationResponse, AuthorReadAuthorsData, AuthorReadAuthorsResponse, AuthorCreateAuthorData, AuthorCreateAuthorResponse, AuthorReadAuthorData, AuthorReadAuthorResponse, AuthorUpdateAuthorData, AuthorUpdateAuthorResponse, AuthorDeleteAuthorData, AuthorDeleteAuthorResponse, CategoryReadCategoriesData, CategoryReadCategoriesResponse, CategoryCreateCategoryData, CategoryCreateCategoryResponse, CategoryReadCategoryData, CategoryReadCategoryResponse, CategoryUpdateCategoryData, CategoryUpdateCategoryResponse, CategoryDeleteCategoryData, CategoryDeleteCategoryResponse, CeleryGetWorkersResponse, CeleryGetActiveTasksResponse, CeleryGetScheduledTasksResponse, CeleryGetReservedTasksResponse, CeleryGetTaskStatusData, CeleryGetTaskStatusResponse, CeleryRevokeTaskData, CeleryRevokeTaskResponse, CeleryGetCeleryStatsResponse, CeleryGetRegisteredTasksResponse, CollectionsReadCollectionTagsData, CollectionsReadCollectionTagsResponse, CollectionsCreateCollectionTagData, CollectionsCreateCollectionTagResponse, CollectionsReadCollectionTagData, CollectionsReadCollectionTagResponse, CollectionsUpdateCollectionTagData, CollectionsUpdateCollectionTagResponse, CollectionsDeleteCollectionTagData, CollectionsDeleteCollectionTagResponse, CollectionsReadPaperCollectionsData, CollectionsReadPaperCollectionsResponse, CollectionsCreatePaperCollectionData, CollectionsCreatePaperCollectionResponse, CollectionsReadPaperCollectionData, CollectionsReadPaperCollectionResponse, CollectionsUpdatePaperCollectionData, CollectionsUpdatePaperCollectionResponse, CollectionsDeletePaperCollectionData, CollectionsDeletePaperCollectionResponse, CollectionsReadPaperCollectionsByPaperData, CollectionsReadPaperCollectionsByPaperResponse, DashboardGetDashboardStatsResponse, DashboardGetCategoryDistributionResponse, DashboardGetPaperGrowthResponse, GroupReadGroupsData, GroupReadGroupsResponse, GroupCreateGroupData, GroupCreateGroupResponse, GroupReadGroupData, GroupReadGroupResponse, GroupUpdateGroupData, GroupUpdateGroupResponse, GroupDeleteGroupData, GroupDeleteGroupResponse, ItemReadItemsData, ItemReadItemsResponse, ItemCreateItemData, ItemCreateItemResponse, ItemReadItemData, ItemReadItemResponse, ItemUpdateItemData, ItemUpdateItemResponse, ItemDeleteItemData, ItemDeleteItemResponse, LlmProviderReadLlmProvidersData, LlmProviderReadLlmProvidersResponse, LlmProviderCreateLlmProviderData, LlmProviderCreateLlmProviderResponse, LlmProviderUpdateLlmProviderData, LlmProviderUpdateLlmProviderResponse, LlmProviderReadLlmProviderData, LlmProviderReadLlmProviderResponse, LlmProviderDeleteLlmProviderData, LlmProviderDeleteLlmProviderResponse, LoginGetLoginConfigResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginRefreshTokenData, LoginRefreshTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, LoginRegisterData, LoginRegisterResponse, LoginLoginOidcResponse, LoginLoginOidcCallbackData, LoginLoginOidcCallbackResponse, LoginLogoutOidcResponse, MenuReadMenusResponse, MenuCreateMenuData, MenuCreateMenuResponse, MenuReadMenuData, MenuReadMenuResponse, MenuUpdateMenuData, MenuUpdateMenuResponse, MenuDeleteMenuData, MenuDeleteMenuResponse, MenuReadMenuPoliciesData, MenuReadMenuPoliciesResponse, OpenApiOpenapiDemoResponse, PapersReadPapersData, PapersReadPapersResponse, PaperTaskReadPaperTasksData, PaperTaskReadPaperTasksResponse, PaperTaskCreatePaperTaskData, PaperTaskCreatePaperTaskResponse, PaperTaskReadPaperTaskData, PaperTaskReadPaperTaskResponse, PaperTaskUpdatePaperTaskData, PaperTaskUpdatePaperTaskResponse, PaperTaskDeletePaperTaskData, PaperTaskDeletePaperTaskResponse, PolicyReadPoliciesResponse, PolicyAddPolicyData, PolicyAddPolicyResponse, PolicyRemovePolicyData, PolicyRemovePolicyResponse, PrivateCreateUserData, PrivateCreateUserResponse, RoleReadRolesData, RoleReadRolesResponse, RoleCreateRoleData, RoleCreateRoleResponse, RoleReadRoleData, RoleReadRoleResponse, RoleUpdateRoleData, RoleUpdateRoleResponse, RoleDeleteRoleData, RoleDeleteRoleResponse, SettingsGetSettingsResponse, SettingsUpdateSettingsData, SettingsUpdateSettingsResponse, TaskReadTasksData, TaskReadTasksResponse, TaskCreateTaskData, TaskCreateTaskResponse, TaskGetRegisteredTasksResponse, TaskReadTaskData, TaskReadTaskResponse, TaskUpdateTaskData, TaskUpdateTaskResponse, TaskDeleteTaskData, TaskDeleteTaskResponse, TaskTriggerTaskData, TaskTriggerTaskResponse, TaskEnableTaskData, TaskEnableTaskResponse, TaskDisableTaskData, TaskDisableTaskResponse, TaskGetAllTaskExecutionsData, TaskGetAllTaskExecutionsResponse, TaskGetExecutionData, TaskGetExecutionResponse, TaskDeleteExecutionData, TaskDeleteExecutionResponse, TaskGetTaskExecutionStatusData, TaskGetTaskExecutionStatusResponse, TaskGetTaskExecutionsData, TaskGetTaskExecutionsResponse, UserReadUsersData, UserReadUsersResponse, UserCreateUserData, UserCreateUserResponse, UserReadUserMeResponse, UserDeleteUserMeResponse, UserUpdateUserMeData, UserUpdateUserMeResponse, UserUpdatePasswordMeData, UserUpdatePasswordMeResponse, UserRegisterUserData, UserRegisterUserResponse, UserReadUserByIdData, UserReadUserByIdResponse, UserUpdateUserData, UserUpdateUserResponse, UserDeleteUserData, UserDeleteUserResponse, UserForceLogoutData, UserForceLogoutResponse, UserReadUserMenuResponse, UserUploadAvatarData, UserUploadAvatarResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class ApiService {
     /**
@@ -578,6 +578,249 @@ export class CeleryService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/v1/celery/registered-tasks'
+        });
+    }
+}
+
+export class CollectionsService {
+    /**
+     * Read Collection Tags
+     * Retrieve collection tags for current user.
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @returns CollectionTagsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readCollectionTags(data: CollectionsReadCollectionTagsData = {}): CancelablePromise<CollectionsReadCollectionTagsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/collections/tags',
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Create Collection Tag
+     * Create new collection tag.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns CollectionTagPublic Successful Response
+     * @throws ApiError
+     */
+    public static createCollectionTag(data: CollectionsCreateCollectionTagData): CancelablePromise<CollectionsCreateCollectionTagResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/collections/tags',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Collection Tag
+     * Get collection tag by ID.
+     * @param data The data for the request.
+     * @param data.tagId
+     * @returns CollectionTagPublic Successful Response
+     * @throws ApiError
+     */
+    public static readCollectionTag(data: CollectionsReadCollectionTagData): CancelablePromise<CollectionsReadCollectionTagResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/collections/tags/{tag_id}',
+            path: {
+                tag_id: data.tagId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update Collection Tag
+     * Update collection tag.
+     * @param data The data for the request.
+     * @param data.tagId
+     * @param data.requestBody
+     * @returns CollectionTagPublic Successful Response
+     * @throws ApiError
+     */
+    public static updateCollectionTag(data: CollectionsUpdateCollectionTagData): CancelablePromise<CollectionsUpdateCollectionTagResponse> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/v1/collections/tags/{tag_id}',
+            path: {
+                tag_id: data.tagId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Collection Tag
+     * Delete collection tag.
+     * @param data The data for the request.
+     * @param data.tagId
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static deleteCollectionTag(data: CollectionsDeleteCollectionTagData): CancelablePromise<CollectionsDeleteCollectionTagResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/collections/tags/{tag_id}',
+            path: {
+                tag_id: data.tagId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Paper Collections
+     * Retrieve paper collections for current user.
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @param data.tagId
+     * @returns PaperCollectionsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readPaperCollections(data: CollectionsReadPaperCollectionsData = {}): CancelablePromise<CollectionsReadPaperCollectionsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/collections/',
+            query: {
+                skip: data.skip,
+                limit: data.limit,
+                tag_id: data.tagId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Create Paper Collection
+     * Add paper to collection.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns PaperCollectionPublic Successful Response
+     * @throws ApiError
+     */
+    public static createPaperCollection(data: CollectionsCreatePaperCollectionData): CancelablePromise<CollectionsCreatePaperCollectionResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/collections/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Paper Collection
+     * Get paper collection by ID.
+     * @param data The data for the request.
+     * @param data.collectionId
+     * @returns PaperCollectionPublic Successful Response
+     * @throws ApiError
+     */
+    public static readPaperCollection(data: CollectionsReadPaperCollectionData): CancelablePromise<CollectionsReadPaperCollectionResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/collections/{collection_id}',
+            path: {
+                collection_id: data.collectionId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update Paper Collection
+     * Update paper collection.
+     * @param data The data for the request.
+     * @param data.collectionId
+     * @param data.requestBody
+     * @returns PaperCollectionPublic Successful Response
+     * @throws ApiError
+     */
+    public static updatePaperCollection(data: CollectionsUpdatePaperCollectionData): CancelablePromise<CollectionsUpdatePaperCollectionResponse> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/v1/collections/{collection_id}',
+            path: {
+                collection_id: data.collectionId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Paper Collection
+     * Remove paper from collection.
+     * @param data The data for the request.
+     * @param data.collectionId
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static deletePaperCollection(data: CollectionsDeletePaperCollectionData): CancelablePromise<CollectionsDeletePaperCollectionResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/collections/{collection_id}',
+            path: {
+                collection_id: data.collectionId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Paper Collections By Paper
+     * Get all collections for a specific paper.
+     * @param data The data for the request.
+     * @param data.paperId
+     * @returns PaperCollectionsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readPaperCollectionsByPaper(data: CollectionsReadPaperCollectionsByPaperData): CancelablePromise<CollectionsReadPaperCollectionsByPaperResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/collections/paper/{paper_id}',
+            path: {
+                paper_id: data.paperId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
         });
     }
 }
@@ -1309,6 +1552,9 @@ export class PapersService {
      * @param data.limit
      * @param data.authorId
      * @param data.keyword
+     * @param data.title
+     * @param data.abstract
+     * @param data.authorName
      * @param data.startDate
      * @param data.endDate
      * @returns PapersPublic Successful Response

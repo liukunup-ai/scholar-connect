@@ -97,7 +97,6 @@ export const ApiTreeNodeSchema = {
             title: 'Key'
         },
         data: {
-            additionalProperties: true,
             type: 'object',
             title: 'Data'
         },
@@ -1440,7 +1439,7 @@ export const Body_Login_login_access_tokenSchema = {
             anyOf: [
                 {
                     type: 'string',
-                    pattern: '^password$'
+                    pattern: 'password'
                 },
                 {
                     type: 'null'
@@ -1454,7 +1453,6 @@ export const Body_Login_login_access_tokenSchema = {
         },
         password: {
             type: 'string',
-            format: 'password',
             title: 'Password'
         },
         scope: {
@@ -1482,7 +1480,6 @@ export const Body_Login_login_access_tokenSchema = {
                     type: 'null'
                 }
             ],
-            format: 'password',
             title: 'Client Secret'
         }
     },
@@ -1723,6 +1720,200 @@ export const CategoryUpdateSchema = {
     },
     type: 'object',
     title: 'CategoryUpdate'
+} as const;
+
+export const CollectionTagCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Name'
+        },
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        color: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 7
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Color'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        }
+    },
+    type: 'object',
+    required: ['name'],
+    title: 'CollectionTagCreate'
+} as const;
+
+export const CollectionTagPublicSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        color: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Color'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        created_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Created At'
+        },
+        updated_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Updated At'
+        }
+    },
+    type: 'object',
+    required: ['id', 'name'],
+    title: 'CollectionTagPublic'
+} as const;
+
+export const CollectionTagUpdateSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        color: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 7
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Color'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        }
+    },
+    type: 'object',
+    title: 'CollectionTagUpdate'
+} as const;
+
+export const CollectionTagsPublicSchema = {
+    properties: {
+        tags: {
+            items: {
+                '$ref': '#/components/schemas/CollectionTagPublic'
+            },
+            type: 'array',
+            title: 'Tags'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['tags', 'count'],
+    title: 'CollectionTagsPublic'
 } as const;
 
 export const GroupCreateSchema = {
@@ -2808,6 +2999,140 @@ export const NewPasswordSchema = {
     title: 'NewPassword'
 } as const;
 
+export const PaperCollectionCreateSchema = {
+    properties: {
+        paper_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Paper Id'
+        },
+        tag_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Tag Id'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        }
+    },
+    type: 'object',
+    required: ['paper_id', 'tag_id'],
+    title: 'PaperCollectionCreate'
+} as const;
+
+export const PaperCollectionPublicSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        paper_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Paper Id'
+        },
+        tag_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Tag Id'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        },
+        created_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Created At'
+        },
+        updated_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Updated At'
+        }
+    },
+    type: 'object',
+    required: ['id', 'paper_id', 'tag_id'],
+    title: 'PaperCollectionPublic'
+} as const;
+
+export const PaperCollectionUpdateSchema = {
+    properties: {
+        tag_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Tag Id'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        }
+    },
+    type: 'object',
+    title: 'PaperCollectionUpdate'
+} as const;
+
+export const PaperCollectionsPublicSchema = {
+    properties: {
+        collections: {
+            items: {
+                '$ref': '#/components/schemas/PaperCollectionPublic'
+            },
+            type: 'array',
+            title: 'Collections'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['collections', 'count'],
+    title: 'PaperCollectionsPublic'
+} as const;
+
 export const PaperPublicSchema = {
     properties: {
         id: {
@@ -3014,12 +3339,6 @@ export const PaperTaskCreateSchema = {
             ],
             title: 'Description'
         },
-        cron_schedule: {
-            type: 'string',
-            maxLength: 64,
-            title: 'Cron Schedule',
-            default: '0 0 * * *'
-        },
         title: {
             anyOf: [
                 {
@@ -3171,6 +3490,11 @@ export const PaperTaskCreateSchema = {
                 }
             ],
             title: 'End Date'
+        },
+        enabled: {
+            type: 'boolean',
+            title: 'Enabled',
+            default: true
         }
     },
     type: 'object',
@@ -3196,12 +3520,6 @@ export const PaperTaskPublicSchema = {
                 }
             ],
             title: 'Description'
-        },
-        cron_schedule: {
-            type: 'string',
-            maxLength: 64,
-            title: 'Cron Schedule',
-            default: '0 0 * * *'
         },
         title: {
             anyOf: [
@@ -3370,6 +3688,18 @@ export const PaperTaskPublicSchema = {
                 }
             ]
         },
+        task_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Task Id'
+        },
         created_at: {
             type: 'string',
             title: 'Created At'
@@ -3377,6 +3707,28 @@ export const PaperTaskPublicSchema = {
         updated_at: {
             type: 'string',
             title: 'Updated At'
+        },
+        status: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Status'
+        },
+        enabled: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Enabled'
         }
     },
     type: 'object',
@@ -3408,12 +3760,6 @@ export const PaperTaskUpdateSchema = {
                 }
             ],
             title: 'Description'
-        },
-        cron_schedule: {
-            type: 'string',
-            maxLength: 64,
-            title: 'Cron Schedule',
-            default: '0 0 * * *'
         },
         title: {
             anyOf: [
@@ -3566,6 +3912,17 @@ export const PaperTaskUpdateSchema = {
                 }
             ],
             title: 'End Date'
+        },
+        enabled: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Enabled'
         }
     },
     type: 'object',

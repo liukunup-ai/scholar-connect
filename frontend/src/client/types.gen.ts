@@ -227,6 +227,35 @@ export type CategoryUpdate = {
     description_translated?: (string | null);
 };
 
+export type CollectionTagCreate = {
+    name: string;
+    parent_id?: (string | null);
+    color?: (string | null);
+    description?: (string | null);
+};
+
+export type CollectionTagPublic = {
+    id: string;
+    name: string;
+    parent_id?: (string | null);
+    color?: (string | null);
+    description?: (string | null);
+    created_at?: (string | null);
+    updated_at?: (string | null);
+};
+
+export type CollectionTagsPublic = {
+    tags: Array<CollectionTagPublic>;
+    count: number;
+};
+
+export type CollectionTagUpdate = {
+    name?: (string | null);
+    parent_id?: (string | null);
+    color?: (string | null);
+    description?: (string | null);
+};
+
 export type GroupCreate = {
     name: string;
     description?: (string | null);
@@ -379,6 +408,31 @@ export type NewPassword = {
     new_password: string;
 };
 
+export type PaperCollectionCreate = {
+    paper_id: string;
+    tag_id: string;
+    note?: (string | null);
+};
+
+export type PaperCollectionPublic = {
+    id: string;
+    paper_id: string;
+    tag_id: string;
+    note?: (string | null);
+    created_at?: (string | null);
+    updated_at?: (string | null);
+};
+
+export type PaperCollectionsPublic = {
+    collections: Array<PaperCollectionPublic>;
+    count: number;
+};
+
+export type PaperCollectionUpdate = {
+    tag_id?: (string | null);
+    note?: (string | null);
+};
+
 export type PaperPublic = {
     id: string;
     arxiv_id: string;
@@ -408,7 +462,6 @@ export type PapersPublic = {
 export type PaperTaskCreate = {
     name: string;
     description?: (string | null);
-    cron_schedule?: string;
     title?: (string | null);
     author?: (string | null);
     abstract?: (string | null);
@@ -424,12 +477,12 @@ export type PaperTaskCreate = {
     sort_order?: string;
     begin_date?: (string | null);
     end_date?: (string | null);
+    enabled?: boolean;
 };
 
 export type PaperTaskPublic = {
     name: string;
     description?: (string | null);
-    cron_schedule?: string;
     title?: (string | null);
     author?: (string | null);
     abstract?: (string | null);
@@ -447,8 +500,11 @@ export type PaperTaskPublic = {
     end_date?: (string | null);
     id: string;
     owner?: (UserPublic | null);
+    task_id?: (string | null);
     created_at: string;
     updated_at: string;
+    status?: (string | null);
+    enabled?: (boolean | null);
 };
 
 export type PaperTasksPublic = {
@@ -459,7 +515,6 @@ export type PaperTasksPublic = {
 export type PaperTaskUpdate = {
     name?: (string | null);
     description?: (string | null);
-    cron_schedule?: string;
     title?: (string | null);
     author?: (string | null);
     abstract?: (string | null);
@@ -475,6 +530,7 @@ export type PaperTaskUpdate = {
     sort_order?: string;
     begin_date?: (string | null);
     end_date?: (string | null);
+    enabled?: (boolean | null);
 };
 
 /**
@@ -908,6 +964,81 @@ export type CeleryGetCeleryStatsResponse = (unknown);
 
 export type CeleryGetRegisteredTasksResponse = (unknown);
 
+export type CollectionsReadCollectionTagsData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type CollectionsReadCollectionTagsResponse = (CollectionTagsPublic);
+
+export type CollectionsCreateCollectionTagData = {
+    requestBody: CollectionTagCreate;
+};
+
+export type CollectionsCreateCollectionTagResponse = (CollectionTagPublic);
+
+export type CollectionsReadCollectionTagData = {
+    tagId: string;
+};
+
+export type CollectionsReadCollectionTagResponse = (CollectionTagPublic);
+
+export type CollectionsUpdateCollectionTagData = {
+    requestBody: CollectionTagUpdate;
+    tagId: string;
+};
+
+export type CollectionsUpdateCollectionTagResponse = (CollectionTagPublic);
+
+export type CollectionsDeleteCollectionTagData = {
+    tagId: string;
+};
+
+export type CollectionsDeleteCollectionTagResponse = ({
+    [key: string]: unknown;
+});
+
+export type CollectionsReadPaperCollectionsData = {
+    limit?: number;
+    skip?: number;
+    tagId?: (string | null);
+};
+
+export type CollectionsReadPaperCollectionsResponse = (PaperCollectionsPublic);
+
+export type CollectionsCreatePaperCollectionData = {
+    requestBody: PaperCollectionCreate;
+};
+
+export type CollectionsCreatePaperCollectionResponse = (PaperCollectionPublic);
+
+export type CollectionsReadPaperCollectionData = {
+    collectionId: string;
+};
+
+export type CollectionsReadPaperCollectionResponse = (PaperCollectionPublic);
+
+export type CollectionsUpdatePaperCollectionData = {
+    collectionId: string;
+    requestBody: PaperCollectionUpdate;
+};
+
+export type CollectionsUpdatePaperCollectionResponse = (PaperCollectionPublic);
+
+export type CollectionsDeletePaperCollectionData = {
+    collectionId: string;
+};
+
+export type CollectionsDeletePaperCollectionResponse = ({
+    [key: string]: unknown;
+});
+
+export type CollectionsReadPaperCollectionsByPaperData = {
+    paperId: string;
+};
+
+export type CollectionsReadPaperCollectionsByPaperResponse = (PaperCollectionsPublic);
+
 export type DashboardGetDashboardStatsResponse = (unknown);
 
 export type DashboardGetCategoryDistributionResponse = (unknown);
@@ -1096,15 +1227,15 @@ export type MenuReadMenuPoliciesResponse = (Array<(string)>);
 export type OpenApiOpenapiDemoResponse = (Message);
 
 export type PapersReadPapersData = {
+    abstract?: (Array<(string)> | null);
     authorId?: (string | null);
+    authorName?: (Array<(string)> | null);
     endDate?: (string | null);
-    keyword?: (Array<string> | null);
-    title?: (Array<string> | null);
-    abstract?: (Array<string> | null);
-    authorName?: (Array<string> | null);
+    keyword?: (Array<(string)> | null);
     limit?: number;
     skip?: number;
     startDate?: (string | null);
+    title?: (Array<(string)> | null);
 };
 
 export type PapersReadPapersResponse = (PapersPublic);

@@ -5,13 +5,13 @@ from pydantic import EmailStr, field_validator
 from sqlmodel import Field, Relationship, SQLModel
 
 from .base import BaseDataModel, DateTime
+from .collection import CollectionTag, PaperCollection
 from .link import GroupMemberLink
 from .role import Role, RolePublic
 
 if TYPE_CHECKING:
     from .api import Api
     from .application import Application
-    from .collection import CollectionTag, PaperCollection
     from .group import Group
     from .item import Item
     from .llm_provider import LLMProvider
@@ -100,8 +100,8 @@ class User(UserBase, BaseDataModel, table=True):
     )
 
     # Collection
-    collection_tags: list["CollectionTag"] = Relationship(back_populates="owner")
-    paper_collections: list["PaperCollection"] = Relationship(back_populates="owner")
+    collection_tags: list[CollectionTag] = Relationship(back_populates="owner")
+    paper_collections: list[PaperCollection] = Relationship(back_populates="owner")
 
 
 class UserPublic(SQLModel):

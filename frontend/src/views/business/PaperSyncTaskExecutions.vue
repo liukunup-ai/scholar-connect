@@ -1,5 +1,5 @@
 <script setup>
-import { PaperSyncTaskExecutionService } from '@/client';
+import { TaskService } from '@/client';
 import { FilterMatchMode } from '@primevue/core/api';
 import { useToast } from 'primevue/usetoast';
 import { onMounted, ref } from 'vue';
@@ -29,8 +29,8 @@ onMounted(() => {
 const loadExecutions = async () => {
     loading.value = true;
     try {
-        const data = await PaperSyncTaskExecutionService.readPaperSyncTaskExecutions();
-        executions.value = data.data;
+        const data = await TaskService.getAllTaskExecutions();
+        executions.value = data.executions;
     } catch (error) {
         console.error(error);
         toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to load executions', life: 3000 });
@@ -46,7 +46,7 @@ const confirmDeleteExecution = (exec) => {
 
 const deleteExecution = async () => {
     try {
-        await PaperSyncTaskExecutionService.deletePaperSyncTaskExecution(execution.value.id);
+        await TaskService.deleteExecution({ executionId: execution.value.id });
         executions.value = executions.value.filter((val) => val.id !== execution.value.id);
         deleteExecutionDialog.value = false;
         execution.value = {};

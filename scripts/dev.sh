@@ -8,14 +8,16 @@ if [ ! -d "backend" ] || [ ! -d "frontend" ]; then
 fi
 
 # Start frontend in background
-( cd frontend && npm run dev ) &
+pushd frontend >/dev/null
+npm run dev &
 FRONTEND_PID=$!
+popd >/dev/null
 
 cleanup() {
   kill "$FRONTEND_PID" 2>/dev/null || true
 }
 
-trap cleanup INT TERM
+trap cleanup EXIT
 
 # Start dependencies and auxiliary services
 # We exclude 'frontend' to run it locally
