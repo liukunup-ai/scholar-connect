@@ -1,5 +1,5 @@
 import uuid
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -23,7 +23,7 @@ class CollectionTag(CollectionTagBase, BaseDataModel, table=True):
     owner_id: uuid.UUID = Field(foreign_key="users.id")
     owner: "User" = Relationship(back_populates="collection_tags")
 
-    parent: "CollectionTag | None" = Relationship(
+    parent: Optional["CollectionTag"] = Relationship(
         back_populates="children",
         sa_relationship_kwargs={"remote_side": "CollectionTag.id"},
     )

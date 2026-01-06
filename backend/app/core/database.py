@@ -15,6 +15,8 @@ from app.model import (
     ApplicationCreate,
     Category,
     CategoryCreate,
+    CollectionTag,
+    PaperCollection,
     Group,
     GroupCreate,
     Item,
@@ -948,7 +950,6 @@ def init_db(session: Session) -> None:
         # Create PaperTask for Fetch arXiv Papers
         if (
             task.celery_task_name == "fetch_arxiv_papers"
-            or task.celery_task_name == "fetch_daily_arxiv_papers"
         ):
             paper_task = session.exec(
                 select(PaperTask).where(PaperTask.task_id == task.id)

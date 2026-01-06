@@ -110,11 +110,31 @@ services:
 
   beat:
     command: celery -A app.worker.celery beat -l debug
+    develop:
+      watch:
+        - path: ./backend
+          action: sync
+          target: /app
+          ignore:
+            - ./backend/.venv
+            - .venv
+        - path: ./backend/pyproject.toml
+          action: rebuild
     volumes:
       - ./backend/app:/app/app
 
   worker:
     command: celery -A app.worker.celery worker -l debug
+    develop:
+      watch:
+        - path: ./backend
+          action: sync
+          target: /app
+          ignore:
+            - ./backend/.venv
+            - .venv
+        - path: ./backend/pyproject.toml
+          action: rebuild
     volumes:
       - ./backend/app:/app/app
 

@@ -6,7 +6,7 @@
         "build": "vite build",
         "preview": "vite preview",
         "lint": "eslint --fix . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",
-        "openapi-ts": "openapi-ts"
+        "generate-client": "openapi-ts"
     },
     "dependencies": {
         "@primeuix/themes": "^1.0.0",

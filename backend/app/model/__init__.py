@@ -37,6 +37,18 @@ from app.model.category import (
     CategoryCreate,
     CategoryPublic,
 )
+from app.model.collection import (
+    CollectionTag,
+    CollectionTagCreate,
+    CollectionTagPublic,
+    CollectionTagsPublic,
+    CollectionTagUpdate,
+    PaperCollection,
+    PaperCollectionCreate,
+    PaperCollectionPublic,
+    PaperCollectionsPublic,
+    PaperCollectionUpdate,
+)
 from app.model.group import (
     Group,
     GroupCreate,
